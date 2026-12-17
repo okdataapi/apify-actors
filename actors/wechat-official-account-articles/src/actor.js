@@ -12,7 +12,7 @@ const articleUrlOrThrow = (entry) => {
 export default {
     name: 'wechat-official-account-articles',
     order: 3,
-    title: 'WeChat Official Account 公众号 Articles Scraper – Full Text, Reads, No Login',
+    title: 'WeChat Official Account 公众号 Scraper – Articles, Reads',
     description: 'Scrape WeChat Official Account (微信公众号) articles: an account\'s article history, keyword search, full article text and read counts. No QR login, no cookies.',
     seoTitle: 'WeChat Official Account Articles Scraper (公众号)',
     seoDescription: 'Get WeChat Official Account (公众号) article lists, full text, reads, likes and shares, and WeChat article search results, without QR login. Export JSON or CSV.',
@@ -21,7 +21,7 @@ export default {
     views: ['posts'],
     events: {
         'account-article': { title: 'Article from an account', description: 'One article from the article history of an account you gave.', priceUsd: 0.004 },
-        'search-result': { title: 'Article from a keyword search', description: 'One article returned for one of your search keywords.', priceUsd: 0.0015 },
+        'search-result': { title: 'Article from a keyword search', description: 'One article returned for one of your search keywords.', priceUsd: 0.002 },
         'article-detail': { title: 'Article full text', description: 'The full text of one article you gave, with its account and time.', priceUsd: 0.03 },
         'article-metrics': { title: 'Article counts', description: 'Reads, likes, 在看, shares, saves and comments of one article you gave.', priceUsd: 0.045 },
     },

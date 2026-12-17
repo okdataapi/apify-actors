@@ -33,7 +33,7 @@ const FIELD_NOTES = {
 const COMMON_FAQ = [
     ['Do I need an account, cookies or a proxy?', 'No. You do not log in to the platform and you do not need cookies or proxies. Paste keywords, links or IDs and click Start.'],
     ['How fresh is the data?', 'It is fetched live when the run starts. Every row carries `fetched_at`.'],
-    ['What happens when an input returns nothing?', 'The run carries on with the next input. The `OUTPUT` record of the run lists the inputs that returned nothing, with the reason.'],
+    ['What happens when an input returns nothing?', 'The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason. When priced per result, a run stops early if many inputs in a row return nothing (a list of dead links, for example); check those inputs and run again.'],
     ['Can I run it on a schedule or send the results somewhere?', 'Yes. Use Apify Schedules to run it daily or hourly, and integrations or webhooks to send results to Google Sheets, Slack, Make, Zapier, n8n or your own API.'],
     ['What data does it return?', 'Public posts, comments and counts as the platform shows them. It does not return private messages, contact details or follower lists. Use the data in line with the platform\'s terms and the laws that apply to you.'],
 ];

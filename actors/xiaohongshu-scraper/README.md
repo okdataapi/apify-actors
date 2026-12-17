@@ -134,7 +134,7 @@ Paste an okdata API key into **okdata API key (optional)** and the run is billed
 | `sort` | Sort search results | Order of the search results. Options: `general` (Most relevant), `latest` (Newest first), `popular` (Most popular). Default: `"general"`. |
 | `noteType` | Note type | Keep all notes, or only video or image notes. Options: `all` (All notes), `video` (Video notes only), `image` (Image notes only). Default: `"all"`. |
 | `publishedWithin` | Published within | Only notes published in this period. Options: `all` (Any time), `day` (Last day), `week` (Last week), `half_year` (Last 6 months). Default: `"all"`. |
-| `maxNotesPerQuery` | Max notes per keyword | Notes come in pages of about 20 and the last page is kept whole, so a keyword can return up to 19 more than this number. Default: `20`. |
+| `maxNotesPerQuery` | Max notes per keyword | At least 20. Notes come in pages of about 20 (the first page often holds fewer) and the last page is kept whole, so a keyword can return up to 19 more than this number. Default: `20`. |
 | `profileUrls` | Account links or user IDs | Profile links (xiaohongshu.com/user/profile/…) or 24-character user IDs, one per line. Returns each account's notes, newest first. |
 | `maxNotesPerProfile` | Max notes per account | Notes come in pages of about 20; the last page is kept whole. Default: `20`. |
 | `noteUrls` | Note links or IDs | Note links (share links work) or 24-character note IDs, one per line. Returns the full text, all images, likes, saves, comment count and hashtags of each note. |
@@ -198,7 +198,7 @@ It is fetched live when the run starts. Every row carries `fetched_at`.
 
 **What happens when an input returns nothing?**
 
-The run carries on with the next input. The `OUTPUT` record of the run lists the inputs that returned nothing, with the reason.
+The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason. When priced per result, a run stops early if many inputs in a row return nothing (a list of dead links, for example); check those inputs and run again.
 
 **Can I run it on a schedule or send the results somewhere?**
 
@@ -211,13 +211,13 @@ Public posts, comments and counts as the platform shows them. It does not return
 ## More okdata Actors
 
 - [Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login](https://apify.com/okdata/douyin-scraper)
-- [WeChat Official Account 公众号 Articles Scraper – Full Text, Reads, No Login](https://apify.com/okdata/wechat-official-account-articles)
-- [China Social Media Scraper – Douyin, Xiaohongshu, Weibo, Bilibili, WeChat in One Run](https://apify.com/okdata/china-social-media-scraper)
-- [WeChat Channels 视频号 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
+- [WeChat Official Account 公众号 Scraper – Articles, Reads](https://apify.com/okdata/wechat-official-account-articles)
+- [China Social Media Scraper – Douyin, RedNote, Weibo, WeChat](https://apify.com/okdata/china-social-media-scraper)
+- [WeChat Channels 视频号 Scraper – Videos, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
 - [Kuaishou 快手 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/kuaishou-scraper)
 - [Bilibili B站 Scraper – Videos, Uploaders, Comments, No Login](https://apify.com/okdata/bilibili-scraper)
 - [Weibo 微博 Scraper – Posts, Hot Search 热搜, Comments, No Login](https://apify.com/okdata/weibo-scraper)
-- [Video to Text – Douyin 抖音, Xiaohongshu 小红书, Kuaishou 快手, Bilibili Transcripts](https://apify.com/okdata/video-to-text)
+- [Video to Text – Douyin, Xiaohongshu, Kuaishou & Bilibili](https://apify.com/okdata/video-to-text)
 - [Zhihu 知乎 Scraper – Answers, Articles, Questions, No Login](https://apify.com/okdata/zhihu-scraper)
 - [Xiaohongshu (RedNote) 小红书 Comments Scraper – No Login](https://apify.com/okdata/xiaohongshu-comments)
 - [Douyin 抖音 Comments Scraper – No Login](https://apify.com/okdata/douyin-comments)

@@ -8,6 +8,9 @@ export const FREE_PLAN_MAX_RESULTS = 20;
 export const FREE_PLAN_MAX_CALLS = 3;
 export const APIFY_SHARE = 0.8;
 const MAX_PAGES_PER_ENTRY = 500;
+// Per-result mode: inputs that return nothing still cost okdata a call. Stop after this much
+// spent in a row without a single result (a list of dead links, a typo in every ID).
+const MAX_SPEND_WITHOUT_RESULTS_USD = 0.25;
 const STATUS_EVERY_MS = 5000;
 const DATASET_ITEM_EVENT = 'apify-default-dataset-item';
 
@@ -184,6 +187,7 @@ class Run {
         this.failed = [];
         this.seen = new Set();
         this.duplicates = 0;
+        this.spentAtLastResult = 0;
         this.lastStatusAt = 0;
         this.ctx = { input, lookup: (path, params) => this.call(path, params) };
     }
@@ -333,9 +337,22 @@ class Run {
         for (const { section, entries } of work) {
             for (const entry of entries) {
                 if (this.stopped) return;
+                const before = this.results;
                 await this.entry(section, entry);
+                this.checkSpendWithoutResults(this.results > before);
             }
         }
+    }
+
+    /** Per-result mode only: a run of inputs that return nothing is stopped before it costs much. */
+    checkSpendWithoutResults(gotResults) {
+        if (!this.charging) return;
+        const spent = this.client.stats.spentUsd;
+        if (gotResults) {
+            this.spentAtLastResult = spent;
+            return;
+        }
+        if (spent - this.spentAtLastResult >= MAX_SPEND_WITHOUT_RESULTS_USD) this.stopped = this.stopped ?? 'no-results';
     }
 
     async finish(mode, fatal, log) {
@@ -358,6 +375,7 @@ class Run {
         if (this.failed.length) parts.push(`${plural(this.failed.length, 'entry', 'entries')} returned nothing; see the log and the OUTPUT record.`);
         if (this.stopped === 'max-charge') parts.push('Stopped at the maximum cost per run you set.');
         if (this.stopped === 'free-plan') parts.push(freePlanNote());
+        if (this.stopped === 'no-results') parts.push('Stopped early: the last inputs returned nothing. Check them (failedEntries in the OUTPUT record) and run again.');
 
         if (fatal) {
             const reason = fatal.code === 'internal'

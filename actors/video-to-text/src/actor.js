@@ -37,7 +37,7 @@ export function route(entry) {
 export default {
     name: 'video-to-text',
     order: 9,
-    title: 'Video to Text – Douyin 抖音, Xiaohongshu 小红书, Kuaishou 快手, Bilibili Transcripts',
+    title: 'Video to Text – Douyin, Xiaohongshu, Kuaishou & Bilibili',
     description: 'Turn Douyin, Xiaohongshu (RedNote), Kuaishou and Bilibili videos into text: the full transcript with timed segments, from a link or ID. No login, no downloads.',
     seoTitle: 'Video to Text – Douyin, RedNote & Bilibili Transcripts',
     seoDescription: 'Transcribe Douyin (抖音), Xiaohongshu (小红书), Kuaishou (快手) and Bilibili videos to text with timestamps, from links. Chinese speech to text, JSON or CSV.',
@@ -50,7 +50,7 @@ export default {
         'xiaohongshu-transcript': { title: 'Xiaohongshu transcript', description: 'The transcript of one Xiaohongshu (RedNote) video note.', priceUsd: 0.12 },
         'kuaishou-transcript': { title: 'Kuaishou transcript', description: 'The transcript of one Kuaishou video.', priceUsd: 0.08 },
         'bilibili-subtitles': { title: 'Bilibili subtitles', description: 'The subtitles of one Bilibili video, as a transcript.', priceUsd: 0.007 },
-        'bilibili-transcript': { title: 'Bilibili transcript', description: 'The transcript of one Bilibili video without subtitles, by speech recognition.', priceUsd: 0.085 },
+        'bilibili-transcript': { title: 'Bilibili transcript', description: 'The transcript of one Bilibili video without subtitles, by speech recognition.', priceUsd: 0.09 },
     },
     input: {
         videoUrls: {

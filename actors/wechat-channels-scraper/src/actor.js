@@ -15,7 +15,7 @@ const videoId = async (entry, ctx) => {
 export default {
     name: 'wechat-channels-scraper',
     order: 5,
-    title: 'WeChat Channels 视频号 Scraper – Videos, Accounts, Comments, No Login',
+    title: 'WeChat Channels 视频号 Scraper – Videos, Comments, No Login',
     description: 'Scrape WeChat Channels (微信视频号) videos by keyword or account, and their comments. No QR login, no cookies. Likes, comments, shares, saves and time for every video.',
     seoTitle: 'WeChat Channels Scraper – Videos & Comments (视频号)',
     seoDescription: 'Scrape WeChat Channels (视频号) videos by keyword or account, with likes, comments and shares, plus video comments. No QR login. Export JSON or CSV.',

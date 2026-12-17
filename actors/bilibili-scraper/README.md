@@ -191,7 +191,7 @@ It is fetched live when the run starts. Every row carries `fetched_at`.
 
 **What happens when an input returns nothing?**
 
-The run carries on with the next input. The `OUTPUT` record of the run lists the inputs that returned nothing, with the reason.
+The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason. When priced per result, a run stops early if many inputs in a row return nothing (a list of dead links, for example); check those inputs and run again.
 
 **Can I run it on a schedule or send the results somewhere?**
 
@@ -205,12 +205,12 @@ Public posts, comments and counts as the platform shows them. It does not return
 
 - [Xiaohongshu (RedNote) 小红书 Scraper – Notes, Comments, No Login](https://apify.com/okdata/xiaohongshu-scraper)
 - [Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login](https://apify.com/okdata/douyin-scraper)
-- [WeChat Official Account 公众号 Articles Scraper – Full Text, Reads, No Login](https://apify.com/okdata/wechat-official-account-articles)
-- [China Social Media Scraper – Douyin, Xiaohongshu, Weibo, Bilibili, WeChat in One Run](https://apify.com/okdata/china-social-media-scraper)
-- [WeChat Channels 视频号 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
+- [WeChat Official Account 公众号 Scraper – Articles, Reads](https://apify.com/okdata/wechat-official-account-articles)
+- [China Social Media Scraper – Douyin, RedNote, Weibo, WeChat](https://apify.com/okdata/china-social-media-scraper)
+- [WeChat Channels 视频号 Scraper – Videos, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
 - [Kuaishou 快手 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/kuaishou-scraper)
 - [Weibo 微博 Scraper – Posts, Hot Search 热搜, Comments, No Login](https://apify.com/okdata/weibo-scraper)
-- [Video to Text – Douyin 抖音, Xiaohongshu 小红书, Kuaishou 快手, Bilibili Transcripts](https://apify.com/okdata/video-to-text)
+- [Video to Text – Douyin, Xiaohongshu, Kuaishou & Bilibili](https://apify.com/okdata/video-to-text)
 - [Zhihu 知乎 Scraper – Answers, Articles, Questions, No Login](https://apify.com/okdata/zhihu-scraper)
 - [Xiaohongshu (RedNote) 小红书 Comments Scraper – No Login](https://apify.com/okdata/xiaohongshu-comments)
 - [Douyin 抖音 Comments Scraper – No Login](https://apify.com/okdata/douyin-comments)

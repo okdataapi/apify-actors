@@ -68,9 +68,9 @@
             "title": "Max results per keyword and platform",
             "type": "integer",
             "default": 20,
-            "minimum": 1,
+            "minimum": 20,
             "maximum": 500,
-            "description": "Results come in pages (7 to 20 depending on the platform) and the last page is kept whole, so a platform can return a few more than this number."
+            "description": "At least 20. Results come in pages (7 to 20 depending on the platform) and the last page is kept whole, so a platform can return a few more than this number."
         },
         "okdataApiKey": {
             "title": "okdata API key (optional)",

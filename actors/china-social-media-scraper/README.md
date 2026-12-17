@@ -1,4 +1,4 @@
-# China Social Media Scraper – Douyin, Xiaohongshu, Weibo, Bilibili, WeChat in One Run
+# China Social Media Scraper – Douyin, RedNote, Weibo, WeChat
 
 Search one keyword on Douyin 抖音, Xiaohongshu 小红书 (RedNote), Weibo 微博, Bilibili B站, Kuaishou 快手, WeChat 微信 and Zhihu 知乎 in a single run, and get every result in the same shape: text, link, likes, comments, shares, author and time, with a `platform` column. No logins, no cookies.
 
@@ -133,7 +133,7 @@ This Actor is priced per result (pay per event): each row in the dataset is one 
 | `weibo-post` | One Weibo post found for a keyword. | $0.001 |
 | `bilibili-video` | One Bilibili video found for a keyword. | $0.001 |
 | `kuaishou-video` | One Kuaishou video found for a keyword. | $0.003 |
-| `wechat-result` | One WeChat article or Channels video found for a keyword. | $0.0015 |
+| `wechat-result` | One WeChat article or Channels video found for a keyword. | $0.002 |
 | `zhihu-post` | One Zhihu answer or article found for a keyword. | $0.001 |
 
 Example: one keyword, about 20 results on each of Douyin, Xiaohongshu, Weibo and Bilibili: 21 × $0.0045 + 20 × $0.0045 + 20 × $0.001 + 20 × $0.001 = $0.22.
@@ -155,7 +155,7 @@ Paste an okdata API key into **okdata API key (optional)** and the run is billed
 | `searchQueries` | Search keywords | Keywords, one per line, as people would type them in Chinese apps. Each keyword is searched on every platform you choose. |
 | `platforms` | Platforms | Where to search. Leave all selected to search everywhere. Default: `["douyin","xiaohongshu","weibo","bilibili","kuaishou","wechat","zhihu"]`. |
 | `sort` | Sort | Most relevant (or hottest, on Weibo) first, or newest first, on every platform. Options: `relevance` (Most relevant), `latest` (Newest first). Default: `"relevance"`. |
-| `maxResultsPerPlatform` | Max results per keyword and platform | Results come in pages (7 to 20 depending on the platform) and the last page is kept whole, so a platform can return a few more than this number. Default: `20`. |
+| `maxResultsPerPlatform` | Max results per keyword and platform | At least 20. Results come in pages (7 to 20 depending on the platform) and the last page is kept whole, so a platform can return a few more than this number. Default: `20`. |
 | `okdataApiKey` | okdata API key (optional) | Your own okdata API key (secret). Bills the run to your okdata balance instead of per result on Apify. |
 
 ## Output
@@ -209,7 +209,7 @@ It is fetched live when the run starts. Every row carries `fetched_at`.
 
 **What happens when an input returns nothing?**
 
-The run carries on with the next input. The `OUTPUT` record of the run lists the inputs that returned nothing, with the reason.
+The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason. When priced per result, a run stops early if many inputs in a row return nothing (a list of dead links, for example); check those inputs and run again.
 
 **Can I run it on a schedule or send the results somewhere?**
 
@@ -223,12 +223,12 @@ Public posts, comments and counts as the platform shows them. It does not return
 
 - [Xiaohongshu (RedNote) 小红书 Scraper – Notes, Comments, No Login](https://apify.com/okdata/xiaohongshu-scraper)
 - [Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login](https://apify.com/okdata/douyin-scraper)
-- [WeChat Official Account 公众号 Articles Scraper – Full Text, Reads, No Login](https://apify.com/okdata/wechat-official-account-articles)
-- [WeChat Channels 视频号 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
+- [WeChat Official Account 公众号 Scraper – Articles, Reads](https://apify.com/okdata/wechat-official-account-articles)
+- [WeChat Channels 视频号 Scraper – Videos, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
 - [Kuaishou 快手 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/kuaishou-scraper)
 - [Bilibili B站 Scraper – Videos, Uploaders, Comments, No Login](https://apify.com/okdata/bilibili-scraper)
 - [Weibo 微博 Scraper – Posts, Hot Search 热搜, Comments, No Login](https://apify.com/okdata/weibo-scraper)
-- [Video to Text – Douyin 抖音, Xiaohongshu 小红书, Kuaishou 快手, Bilibili Transcripts](https://apify.com/okdata/video-to-text)
+- [Video to Text – Douyin, Xiaohongshu, Kuaishou & Bilibili](https://apify.com/okdata/video-to-text)
 - [Zhihu 知乎 Scraper – Answers, Articles, Questions, No Login](https://apify.com/okdata/zhihu-scraper)
 - [Xiaohongshu (RedNote) 小红书 Comments Scraper – No Login](https://apify.com/okdata/xiaohongshu-comments)
 - [Douyin 抖音 Comments Scraper – No Login](https://apify.com/okdata/douyin-comments)

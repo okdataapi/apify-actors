@@ -24,7 +24,7 @@ const search = ({ platform, event, path, callPrice, pageSize, sort, extra = {} }
 export default {
     name: 'china-social-media-scraper',
     order: 4,
-    title: 'China Social Media Scraper – Douyin, Xiaohongshu, Weibo, Bilibili, WeChat in One Run',
+    title: 'China Social Media Scraper – Douyin, RedNote, Weibo, WeChat',
     description: 'Search one keyword across Douyin 抖音, Xiaohongshu 小红书, Weibo 微博, Bilibili B站, Kuaishou 快手, WeChat 微信 and Zhihu 知乎 in one run. Same fields on every platform. No login.',
     seoTitle: 'China Social Media Scraper – Douyin, RedNote, Weibo',
     seoDescription: 'Search Douyin, Xiaohongshu (RedNote), Weibo, Bilibili, Kuaishou, WeChat and Zhihu by keyword in one run, with likes, comments and authors. No login.',
@@ -38,7 +38,7 @@ export default {
         'weibo-post': { title: 'Weibo post', description: 'One Weibo post found for a keyword.', priceUsd: 0.001 },
         'bilibili-video': { title: 'Bilibili video', description: 'One Bilibili video found for a keyword.', priceUsd: 0.001 },
         'kuaishou-video': { title: 'Kuaishou video', description: 'One Kuaishou video found for a keyword.', priceUsd: 0.003 },
-        'wechat-result': { title: 'WeChat result', description: 'One WeChat article or Channels video found for a keyword.', priceUsd: 0.0015 },
+        'wechat-result': { title: 'WeChat result', description: 'One WeChat article or Channels video found for a keyword.', priceUsd: 0.002 },
         'zhihu-post': { title: 'Zhihu answer or article', description: 'One Zhihu answer or article found for a keyword.', priceUsd: 0.001 },
     },
     input: {
@@ -74,9 +74,9 @@ export default {
             title: 'Max results per keyword and platform',
             type: 'integer',
             default: 20,
-            minimum: 1,
+            minimum: 20,
             maximum: 500,
-            description: 'Results come in pages (7 to 20 depending on the platform) and the last page is kept whole, so a platform can return a few more than this number.',
+            description: 'At least 20. Results come in pages (7 to 20 depending on the platform) and the last page is kept whole, so a platform can return a few more than this number.',
         },
     },
     sections: [

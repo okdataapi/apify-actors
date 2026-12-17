@@ -1,7 +1,7 @@
 {
     "actorSpecification": 1,
     "name": "china-social-media-scraper",
-    "title": "China Social Media Scraper – Douyin, Xiaohongshu, Weibo, Bilibili, WeChat in One Run",
+    "title": "China Social Media Scraper – Douyin, RedNote, Weibo, WeChat",
     "description": "Search one keyword across Douyin 抖音, Xiaohongshu 小红书, Weibo 微博, Bilibili B站, Kuaishou 快手, WeChat 微信 and Zhihu 知乎 in one run. Same fields on every platform. No login.",
     "version": "1.0",
     "buildTag": "latest",

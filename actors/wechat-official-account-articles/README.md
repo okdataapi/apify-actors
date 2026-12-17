@@ -1,4 +1,4 @@
-# WeChat Official Account 公众号 Articles Scraper – Full Text, Reads, No Login
+# WeChat Official Account 公众号 Scraper – Articles, Reads
 
 Get WeChat Official Account (微信公众号) articles without a QR login: the article history of any account, articles from WeChat Search by keyword, the full text of articles from their links, and their read counts.
 
@@ -76,7 +76,7 @@ This Actor is priced per result (pay per event): each row in the dataset is one 
 | --- | --- | --- |
 | Actor start | Charged once when a run starts (per GB of memory). | $0.00005 |
 | `account-article` | One article from the article history of an account you gave. | $0.004 |
-| `search-result` | One article returned for one of your search keywords. | $0.0015 |
+| `search-result` | One article returned for one of your search keywords. | $0.002 |
 | `article-detail` | The full text of one article you gave, with its account and time. | $0.03 |
 | `article-metrics` | Reads, likes, 在看, shares, saves and comments of one article you gave. | $0.045 |
 
@@ -156,7 +156,7 @@ It is fetched live when the run starts. Every row carries `fetched_at`.
 
 **What happens when an input returns nothing?**
 
-The run carries on with the next input. The `OUTPUT` record of the run lists the inputs that returned nothing, with the reason.
+The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason. When priced per result, a run stops early if many inputs in a row return nothing (a list of dead links, for example); check those inputs and run again.
 
 **Can I run it on a schedule or send the results somewhere?**
 
@@ -170,12 +170,12 @@ Public posts, comments and counts as the platform shows them. It does not return
 
 - [Xiaohongshu (RedNote) 小红书 Scraper – Notes, Comments, No Login](https://apify.com/okdata/xiaohongshu-scraper)
 - [Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login](https://apify.com/okdata/douyin-scraper)
-- [China Social Media Scraper – Douyin, Xiaohongshu, Weibo, Bilibili, WeChat in One Run](https://apify.com/okdata/china-social-media-scraper)
-- [WeChat Channels 视频号 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
+- [China Social Media Scraper – Douyin, RedNote, Weibo, WeChat](https://apify.com/okdata/china-social-media-scraper)
+- [WeChat Channels 视频号 Scraper – Videos, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
 - [Kuaishou 快手 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/kuaishou-scraper)
 - [Bilibili B站 Scraper – Videos, Uploaders, Comments, No Login](https://apify.com/okdata/bilibili-scraper)
 - [Weibo 微博 Scraper – Posts, Hot Search 热搜, Comments, No Login](https://apify.com/okdata/weibo-scraper)
-- [Video to Text – Douyin 抖音, Xiaohongshu 小红书, Kuaishou 快手, Bilibili Transcripts](https://apify.com/okdata/video-to-text)
+- [Video to Text – Douyin, Xiaohongshu, Kuaishou & Bilibili](https://apify.com/okdata/video-to-text)
 - [Zhihu 知乎 Scraper – Answers, Articles, Questions, No Login](https://apify.com/okdata/zhihu-scraper)
 - [Xiaohongshu (RedNote) 小红书 Comments Scraper – No Login](https://apify.com/okdata/xiaohongshu-comments)
 - [Douyin 抖音 Comments Scraper – No Login](https://apify.com/okdata/douyin-comments)

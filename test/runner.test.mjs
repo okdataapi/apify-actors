@@ -258,3 +258,26 @@ test('an unexpected error still writes the summary, fails clearly and never logs
     assert.ok(errors.length > 0);
     assert.ok(errors.every((m) => !m.includes(KEY)));
 });
+
+test('per-result mode stops after a run of inputs that cost money and return nothing', async () => {
+    const Actor = fakeActor({ input: { q: ['a', 'b', 'c', 'd', 'e', 'f'] }, atHome: true, prices: { 'search-note': 0.003 } });
+    const createClient = fakeClientFactory(() => ({ items: [], amount: 0.1 }));
+    await runActor(def, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient });
+    assert.equal(createClient.calls.length, 3);
+    assert.equal(Actor.state.values.OUTPUT.stoppedBecause, 'no-results');
+    assert.match(Actor.state.exit, /last inputs returned nothing/);
+});
+
+test('a result resets the no-results guard, and your own key is never stopped by it', async () => {
+    const answers = (path, params) => (params.query === 'good' ? { items: items(10, params.query), amount: 0.1 } : { items: [], amount: 0.1 });
+    const perResult = fakeActor({ input: { q: ['a', 'b', 'good', 'c', 'd'] }, atHome: true, prices: { 'search-note': 0.003 } });
+    const createPerResult = fakeClientFactory(answers);
+    await runActor(def, { Actor: perResult, log: quietLog, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient: createPerResult });
+    assert.equal(createPerResult.calls.length, 5);
+    assert.equal(perResult.state.values.OUTPUT.stoppedBecause, null);
+
+    const ownKey = fakeActor({ input: { q: ['a', 'b', 'c', 'd', 'e', 'f'], okdataApiKey: KEY } });
+    const createOwnKey = fakeClientFactory(() => ({ items: [], amount: 0.1 }));
+    await runActor(def, { Actor: ownKey, log: quietLog, env: {}, createClient: createOwnKey });
+    assert.equal(createOwnKey.calls.length, 6);
+});
