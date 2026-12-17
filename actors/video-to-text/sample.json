@@ -1,0 +1,28 @@
+[
+  {
+    "kind": "transcript",
+    "input": "https://www.bilibili.com/video/BV1KjoxBoEQJ",
+    "platform": "bilibili",
+    "video_id": "BV1KjoxBoEQJ",
+    "lang": "zh",
+    "segments": [
+      {
+        "start": 0,
+        "end": 1.899,
+        "text": "这台电脑在10分钟之前"
+      },
+      {
+        "start": 1.899,
+        "end": 3,
+        "text": "它还在装系统"
+      },
+      {
+        "start": 3,
+        "end": 3.966,
+        "text": "10分钟以后"
+      }
+    ],
+    "text": "这台电脑在10分钟之前 它还在装系统 10分钟以后 它已经用Claude Code去生成了一段视频 关于做AI是一种什么感受的视频 Claude Code可能是我觉得26年 用AI的人必装的一个软件 原先大家可能用AI来去对话 而Claude code给这个AI模型配上了 各种工具记忆规划任务的能力 诶 摇身一变它就可以帮你干活了 类似的AI工具其实还有不少 但它就是最好用的那一个 所以这期视频我不仅会教你 手把手的装上它 还会告诉你我…",
+    "fetched_at": "2026-12-17T19:42:31.534Z"
+  }
+]

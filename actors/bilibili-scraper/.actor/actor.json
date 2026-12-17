@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "bilibili-scraper",
+    "title": "Bilibili B站 Scraper – Videos, Uploaders, Comments, No Login",
+    "description": "Scrape Bilibili (B站) videos by keyword or uploader, and video comments. No login, no cookies. Views, likes, coins, favorites, danmaku and comments for every video.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}

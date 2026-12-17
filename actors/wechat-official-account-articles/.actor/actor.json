@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "wechat-official-account-articles",
+    "title": "WeChat Official Account 公众号 Articles Scraper – Full Text, Reads, No Login",
+    "description": "Scrape WeChat Official Account (微信公众号) articles: an account's article history, keyword search, full article text and read counts. No QR login, no cookies.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}

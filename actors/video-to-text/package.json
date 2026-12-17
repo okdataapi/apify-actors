@@ -1,0 +1,17 @@
+{
+    "name": "video-to-text",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Turn Douyin, Xiaohongshu (RedNote), Kuaishou and Bilibili videos into text: the full transcript with timed segments, from a link or ID. No login, no downloads.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "kind": "comment",
+    "input": "https://www.instagram.com/p/DeCPVhERA8e/",
+    "id": "17969830568981078",
+    "post_id": "DeCPVhERA8e",
+    "parent_id": null,
+    "text": "❤️",
+    "published_at": "2026-12-08T14:34:00.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "avatar_url": "(hidden)",
+      "verified": false
+    },
+    "likes": 2,
+    "replies": null,
+    "fetched_at": "2026-12-17T19:43:16.397Z"
+  },
+  {
+    "kind": "comment",
+    "input": "https://www.instagram.com/p/DeCPVhERA8e/",
+    "id": "17971727991233708",
+    "post_id": "DeCPVhERA8e",
+    "parent_id": null,
+    "text": "Привет с земли)",
+    "published_at": "2026-12-16T08:27:56.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "avatar_url": "(hidden)",
+      "verified": false
+    },
+    "likes": 1,
+    "replies": null,
+    "fetched_at": "2026-12-17T19:43:15.000Z"
+  }
+]

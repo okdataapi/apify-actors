@@ -1,0 +1,208 @@
+// Generates .actor/actor.json, input, dataset and output schemas from an Actor definition.
+import { FREE_PLAN_MAX_CALLS, FREE_PLAN_MAX_RESULTS, siteUrl } from '../shared/runner.js';
+
+const nullable = (type, description) => ({ type: [type, 'null'], description });
+
+const ACCOUNT_REF = {
+    type: ['object', 'null'],
+    description: 'Who posted it: id, username, name, avatar_url, followers, verified.',
+};
+
+/** One row shape for every okdata Actor; a field a row does not have is missing or null. */
+export const ROW_FIELDS = {
+    kind: { type: 'string', description: 'What the row is: note, video, post, article, comment, answer, trend or transcript.' },
+    input: nullable('string', 'The entry of your input this row came from: the keyword, link, ID or board as you gave it.'),
+    platform: nullable('string', 'Platform of the row, on Actors that read several platforms.'),
+    id: nullable('string', 'ID of the item on the platform.'),
+    url: nullable('string', 'Link to the item.'),
+    type: nullable('string', 'Content format, e.g. video, image, article.'),
+    title: nullable('string', 'Title, where the platform has one.'),
+    text: nullable('string', 'Caption, body, comment or transcript text.'),
+    lang: nullable('string', 'Language code.'),
+    published_at: nullable('string', 'When it was published, ISO 8601 in UTC.'),
+    author: ACCOUNT_REF,
+    metrics: nullable('object', 'Counts at fetch time: views, likes, comments, shares, favorites, reposts. A count the platform hides is null.'),
+    images: nullable('array', 'Image URLs.'),
+    hashtags: nullable('array', 'Hashtags or topics, without #.'),
+    post_id: nullable('string', 'For comments: the post the comment is under.'),
+    parent_id: nullable('string', 'For comments: the comment it replies to; null for top-level comments.'),
+    likes: nullable('number', 'For comments: likes on the comment.'),
+    replies: nullable('number', 'For comments: replies under it.'),
+    ip_location: nullable('string', 'For comments: the region the platform shows next to it.'),
+    rank: nullable('number', 'For trends: position on the board, 1 is the top.'),
+    name: nullable('string', 'For trends: the topic, hashtag or search term.'),
+    heat: nullable('number', 'For trends: the heat score the platform shows.'),
+    video_id: nullable('string', 'For transcripts: ID of the video.'),
+    segments: nullable('array', 'For transcripts: timed segments with start, end (seconds) and text.'),
+    ext: nullable('object', 'Platform-specific extras.'),
+    fetched_at: nullable('string', 'When the data was fetched, ISO 8601 in UTC.'),
+};
+
+const col = (label, format = 'text') => ({ label, format });
+
+export const VIEWS = {
+    posts: {
+        title: 'Posts',
+        description: 'Notes, videos, posts and articles.',
+        fields: {
+            input: col('Input'),
+            title: col('Title'),
+            text: col('Text'),
+            'author.name': col('Author'),
+            published_at: col('Published', 'date'),
+            'metrics.views': col('Views', 'number'),
+            'metrics.likes': col('Likes', 'number'),
+            'metrics.comments': col('Comments', 'number'),
+            'metrics.shares': col('Shares', 'number'),
+            'metrics.favorites': col('Saves', 'number'),
+            url: col('Link', 'link'),
+        },
+        flatten: ['author', 'metrics'],
+    },
+    comments: {
+        title: 'Comments',
+        description: 'Comments, with likes, replies and IP region.',
+        fields: {
+            input: col('Input'),
+            text: col('Comment'),
+            'author.name': col('Author'),
+            published_at: col('Posted', 'date'),
+            likes: col('Likes', 'number'),
+            replies: col('Replies', 'number'),
+            ip_location: col('IP region'),
+            post_id: col('Post ID'),
+        },
+        flatten: ['author'],
+    },
+    trends: {
+        title: 'Trends',
+        description: 'Board entries with rank and heat.',
+        fields: {
+            input: col('Board'),
+            rank: col('Rank', 'number'),
+            name: col('Topic'),
+            heat: col('Heat', 'number'),
+            url: col('Link', 'link'),
+            fetched_at: col('Fetched', 'date'),
+        },
+        flatten: [],
+    },
+    transcripts: {
+        title: 'Transcripts',
+        description: 'What is said in each video.',
+        fields: {
+            input: col('Input'),
+            platform: col('Platform'),
+            video_id: col('Video ID'),
+            lang: col('Language'),
+            text: col('Transcript'),
+        },
+        flatten: [],
+    },
+};
+
+export function datasetSchema(def) {
+    const views = {};
+    def.views.forEach((name, i) => {
+        const view = VIEWS[name];
+        views[i === 0 ? 'overview' : name] = {
+            title: i === 0 ? `Overview: ${view.title.toLowerCase()}` : view.title,
+            description: view.description,
+            transformation: { fields: Object.keys(view.fields), ...(view.flatten.length ? { flatten: view.flatten } : {}) },
+            display: { component: 'table', properties: view.fields },
+        };
+    });
+    return {
+        actorSpecification: 1,
+        title: `${def.platformName} results`,
+        description: 'One row per result. Fields keep the same names on every okdata Actor.',
+        fields: { $schema: 'http://json-schema.org/draft-07/schema#', type: 'object', additionalProperties: true, properties: ROW_FIELDS },
+        views,
+    };
+}
+
+export function outputSchema(def) {
+    return {
+        actorOutputSchemaVersion: 1,
+        title: `${def.platformName} results`,
+        description: 'The rows of the run, and a summary of the run.',
+        properties: {
+            results: { type: 'string', title: 'Results', description: 'All rows of the run.', template: '{{links.apiDefaultDatasetUrl}}/items' },
+            summary: {
+                type: 'string',
+                title: 'Run summary',
+                description: 'Results per input type, and the inputs that returned nothing with the reason.',
+                template: '{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT',
+            },
+        },
+    };
+}
+
+export function freePlanSentence(def) {
+    const single = def.readme.singleNoun ? ` (at most ${FREE_PLAN_MAX_CALLS} ${def.readme.singleNoun})` : '';
+    return `On the Apify free plan, a run returns at most ${FREE_PLAN_MAX_RESULTS} results${single}. This limit is set by the developer of this Actor, not by Apify.`;
+}
+
+export function inputSchema(def) {
+    const properties = {
+        ...def.input,
+        okdataApiKey: {
+            title: 'okdata API key (optional)',
+            type: 'string',
+            editor: 'textfield',
+            isSecret: true,
+            description: 'Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata\'s per-call prices, '
+                + `with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: ${siteUrl(def)}`,
+            sectionCaption: 'Use your own okdata API key (optional)',
+            sectionDescription: 'Bill the run to your okdata balance instead of per result on Apify.',
+        },
+    };
+    return {
+        title: `${def.platformName} input`,
+        description: 'Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). '
+            + `${freePlanSentence(def)} Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.`,
+        type: 'object',
+        schemaVersion: 1,
+        properties,
+    };
+}
+
+export function actorJson(def) {
+    return {
+        actorSpecification: 1,
+        name: def.name,
+        title: def.title,
+        description: def.description,
+        version: '1.0',
+        buildTag: 'latest',
+        input: './input_schema.json',
+        dockerfile: '../Dockerfile',
+        readme: '../README.md',
+        output: './output_schema.json',
+        storages: { dataset: './dataset_schema.json' },
+        defaultMemoryMbytes: 256,
+        minMemoryMbytes: 128,
+        maxMemoryMbytes: 1024,
+    };
+}
+
+/** Body of PUT /v2/acts/{id}: pay-per-event prices. The default dataset item event is left out on purpose. */
+export function pricingInfos(def) {
+    const actorChargeEvents = {
+        'apify-actor-start': {
+            eventTitle: 'Actor start',
+            eventDescription: 'Charged once when a run starts (per GB of memory).',
+            eventPriceUsd: 0.00005,
+            isOneTimeEvent: true,
+        },
+    };
+    Object.entries(def.events).forEach(([name, ev], i) => {
+        actorChargeEvents[name] = {
+            eventTitle: ev.title,
+            eventDescription: ev.description,
+            eventPriceUsd: ev.priceUsd,
+            ...(i === 0 ? { isPrimaryEvent: true } : {}),
+        };
+    });
+    return [{ pricingModel: 'PAY_PER_EVENT', pricingPerEvent: { actorChargeEvents } }];
+}

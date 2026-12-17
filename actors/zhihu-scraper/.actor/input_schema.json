@@ -1,0 +1,109 @@
+{
+    "title": "Zhihu (知乎) input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "searchQueries": {
+            "title": "Search keywords",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Keywords as you would type them into the Zhihu search box, one per line.",
+            "prefill": [
+                "咖啡机推荐"
+            ],
+            "sectionCaption": "Search answers and articles",
+            "sectionDescription": "Find answers and articles by keyword."
+        },
+        "sort": {
+            "title": "Sort search results",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "relevance",
+                "latest",
+                "popular"
+            ],
+            "enumTitles": [
+                "Most relevant",
+                "Newest first",
+                "Most upvoted"
+            ],
+            "default": "relevance",
+            "description": "Order of the search results."
+        },
+        "contentType": {
+            "title": "Content type",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "any",
+                "answer",
+                "article"
+            ],
+            "enumTitles": [
+                "Answers and articles",
+                "Answers only",
+                "Articles only"
+            ],
+            "default": "any",
+            "description": "Keep both, or only answers or only articles."
+        },
+        "publishedWithin": {
+            "title": "Updated within",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "any",
+                "day",
+                "week",
+                "month",
+                "half_year",
+                "year"
+            ],
+            "enumTitles": [
+                "Any time",
+                "Last day",
+                "Last week",
+                "Last month",
+                "Last 6 months",
+                "Last year"
+            ],
+            "default": "any",
+            "description": "Only posts updated in this period."
+        },
+        "maxResultsPerQuery": {
+            "title": "Max results per keyword",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Search results come in pages of about 20; the last page is kept whole."
+        },
+        "questionUrls": {
+            "title": "Question links or IDs",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Question links (zhihu.com/question/…; an answer link under a question works too) or question IDs (digits), one per line. Returns the answers in Zhihu's own order.",
+            "sectionCaption": "Answers to questions",
+            "sectionDescription": "Every answer to a question."
+        },
+        "maxAnswersPerQuestion": {
+            "title": "Max answers per question",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 5000,
+            "description": "Answers come in pages of 20; the last page is kept whole."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-zhihu-scraper",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

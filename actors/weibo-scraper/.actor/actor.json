@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "weibo-scraper",
+    "title": "Weibo 微博 Scraper – Posts, Hot Search 热搜, Comments, No Login",
+    "description": "Scrape Weibo (微博) posts by keyword or user, the hot search list (热搜榜) and post comments. No login, no cookies. Reposts, comments and likes for every post.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}

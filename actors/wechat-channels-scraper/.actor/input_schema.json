@@ -1,0 +1,104 @@
+{
+    "title": "WeChat Channels (视频号) input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "searchQueries": {
+            "title": "Search keywords",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Keywords for WeChat Search, one per line. Returns Channels videos with the description, account name, time posted, length and cover. Search results usually come without like counts; account lists have every count.",
+            "prefill": [
+                "露营装备推荐"
+            ],
+            "sectionCaption": "Search videos",
+            "sectionDescription": "Find Channels videos by keyword."
+        },
+        "sort": {
+            "title": "Sort search results",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "relevance",
+                "latest",
+                "popular"
+            ],
+            "enumTitles": [
+                "Most relevant",
+                "Newest first",
+                "Most popular"
+            ],
+            "default": "relevance",
+            "description": "Order of the search results."
+        },
+        "publishedWithin": {
+            "title": "Published within",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "any",
+                "day",
+                "week",
+                "half_year"
+            ],
+            "enumTitles": [
+                "Any time",
+                "Last day",
+                "Last week",
+                "Last 6 months"
+            ],
+            "default": "any",
+            "description": "Only videos posted in this period."
+        },
+        "maxVideosPerQuery": {
+            "title": "Max videos per keyword",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Search results come in pages of about 10; the last page is kept whole."
+        },
+        "accounts": {
+            "title": "Channels accounts",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Account IDs (v2_…@finder) or account names, one per line. A name is looked up in WeChat Search and the best match is used. Returns each account's videos, newest first, with likes, comments, shares and saves.",
+            "sectionCaption": "Videos from accounts",
+            "sectionDescription": "All videos a Channels account has posted."
+        },
+        "maxVideosPerAccount": {
+            "title": "Max videos per account",
+            "type": "integer",
+            "default": 15,
+            "minimum": 1,
+            "maximum": 2000,
+            "description": "Videos come in pages of about 15; the last page is kept whole."
+        },
+        "commentVideoIds": {
+            "title": "Video IDs or links for comments",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Video IDs (digits, from an account list), export/… IDs from a search, or share links, one per line. Returns the top-level comments on each video, hottest first.",
+            "sectionCaption": "Comments",
+            "sectionDescription": "Comments on videos, with likes, reply counts and IP region."
+        },
+        "maxCommentsPerVideo": {
+            "title": "Max comments per video",
+            "type": "integer",
+            "default": 25,
+            "minimum": 1,
+            "maximum": 5000,
+            "description": "Comments come in pages of about 25; the last page is kept whole."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-wechat-channels-scraper",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

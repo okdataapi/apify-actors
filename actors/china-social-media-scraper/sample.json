@@ -1,0 +1,68 @@
+[
+  {
+    "kind": "post",
+    "input": "露营",
+    "platform": "weibo",
+    "id": "5368058466010071",
+    "url": "https://weibo.com/1761179351/RsyvIpduD",
+    "type": "image",
+    "text": "深圳人的生活方式：\n随便找地方挖个坑，铺点沙子，10天后就会有100个二胎家庭，驱车十几公里去度假。\n如果你挖个坑，里面浇点水，旁边再铺块草皮，一半的深圳人会去那里露营。 ​",
+    "lang": "zh",
+    "published_at": "2026-11-22T06:18:55.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "followers": 12543344,
+      "verified": true
+    },
+    "metrics": {
+      "views": null,
+      "likes": 1458,
+      "comments": 225,
+      "reposts": 70
+    },
+    "images": [
+      "https://wx3.sinaimg.cn/orh960/001VbJczgy1ijaxyyhg39j63b04eokjq02.jpg",
+      "https://wx1.sinaimg.cn/orh960/001VbJczgy1ijay03f5paj61401dk1kx02.jpg"
+    ],
+    "hashtags": null,
+    "fetched_at": "2026-12-17T19:40:58.821Z"
+  },
+  {
+    "kind": "post",
+    "input": "露营",
+    "platform": "bilibili",
+    "id": "BV1icmozREty",
+    "url": "https://www.bilibili.com/video/BV1icmozREty",
+    "type": "video",
+    "title": "房车不止能装五人，直接1080p！异环房车盲盒露营环游记全方位测评！",
+    "text": "房车礼包一会发！\n省流：不太推荐奔着赠品抽，只推荐喜欢房车的玩家抽取\n载具界面的同乘五人只影响你开车时同乘的角色\n开启露营模式后可以通过牵手疯狂拉人\n牵手拉来的角色同意会和房车交互\n家具可以DIY，有初始家具包，额外的家具可以在地图上通过方斯购买\n离房车过远后，异环为了优化会把你家具收回去，等你靠近后重新加载，部分家具可能会加载失败，需要再次手动摆放（如视频 04:50 所示）\n房车还有偶遇剧情，但我脸黑反反复复调时间刷新地图没刷出来，…",
+    "lang": "zh",
+    "published_at": "2026-12-17T08:52:38.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": null,
+      "name": "(hidden)",
+      "avatar_url": "(hidden)"
+    },
+    "metrics": {
+      "views": 34359,
+      "likes": 1548,
+      "comments": 372,
+      "favorites": 233
+    },
+    "images": [
+      "https://i0.hdslb.com/bfs/archive/df64d1b9d220fa741e34363c0a0178f0eaadb84d.jpg"
+    ],
+    "hashtags": [
+      "露营环游记",
+      "异环1.6版本创作激励",
+      "异环妮夏",
+      "异环",
+      "手游情报"
+    ],
+    "fetched_at": "2026-12-17T19:41:00.370Z"
+  }
+]

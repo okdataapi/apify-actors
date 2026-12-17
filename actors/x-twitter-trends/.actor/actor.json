@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "x-twitter-trends",
+    "title": "X (Twitter) Trends Scraper – Worldwide & by Country",
+    "description": "Get the trending topics on X (Twitter) worldwide or for any country, with rank and post volume. No login, no X API key.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}

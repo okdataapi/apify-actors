@@ -1,0 +1,17 @@
+{
+    "name": "xiaohongshu-scraper",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Scrape Xiaohongshu (RedNote, 小红书) notes by keyword or account, full note details and comments. No login, no cookies. Likes, saves, comments, images, hashtags and author for every note.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

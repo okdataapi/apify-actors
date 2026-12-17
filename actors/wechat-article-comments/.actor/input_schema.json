@@ -1,0 +1,34 @@
+{
+    "title": "WeChat article comments input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "articleUrls": {
+            "title": "Article links",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Article links (short mp.weixin.qq.com/s/… links or long links with __biz, mid, idx and sn), one per line.",
+            "prefill": [
+                "https://mp.weixin.qq.com/s?__biz=MjM5MjAxNDM4MA==&mid=2667044935&idx=1&sn=05212d520417484f4402bdad73f527ec"
+            ]
+        },
+        "maxCommentsPerArticle": {
+            "title": "Max comments per article",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 2000,
+            "description": "Comments come in pages of about 20; the last page is kept whole."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-wechat-article-comments",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

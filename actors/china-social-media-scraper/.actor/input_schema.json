@@ -1,0 +1,85 @@
+{
+    "title": "China social media input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "searchQueries": {
+            "title": "Search keywords",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Keywords, one per line, as people would type them in Chinese apps. Each keyword is searched on every platform you choose.",
+            "prefill": [
+                "露营"
+            ]
+        },
+        "platforms": {
+            "title": "Platforms",
+            "type": "array",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "douyin",
+                    "xiaohongshu",
+                    "weibo",
+                    "bilibili",
+                    "kuaishou",
+                    "wechat",
+                    "zhihu"
+                ],
+                "enumTitles": [
+                    "Douyin 抖音",
+                    "Xiaohongshu 小红书 (RedNote)",
+                    "Weibo 微博",
+                    "Bilibili B站",
+                    "Kuaishou 快手",
+                    "WeChat 微信 (articles and Channels videos)",
+                    "Zhihu 知乎"
+                ]
+            },
+            "default": [
+                "douyin",
+                "xiaohongshu",
+                "weibo",
+                "bilibili",
+                "kuaishou",
+                "wechat",
+                "zhihu"
+            ],
+            "description": "Where to search. Leave all selected to search everywhere."
+        },
+        "sort": {
+            "title": "Sort",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "relevance",
+                "latest"
+            ],
+            "enumTitles": [
+                "Most relevant",
+                "Newest first"
+            ],
+            "default": "relevance",
+            "description": "Most relevant (or hottest, on Weibo) first, or newest first, on every platform."
+        },
+        "maxResultsPerPlatform": {
+            "title": "Max results per keyword and platform",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Results come in pages (7 to 20 depending on the platform) and the last page is kept whole, so a platform can return a few more than this number."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-china-social-media-scraper",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

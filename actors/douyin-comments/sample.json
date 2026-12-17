@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "comment",
+    "input": "https://www.douyin.com/video/7653421528251687673",
+    "id": "7653553509270831921",
+    "post_id": "7653421528251687673",
+    "parent_id": null,
+    "text": "冒昧的问一句，市区的房子要是不住，可以给我吗",
+    "published_at": "2026-06-20T18:56:35.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "followers": null,
+      "verified": null
+    },
+    "likes": 2570,
+    "replies": 136,
+    "ip_location": "福建",
+    "fetched_at": "2026-12-17T19:40:39.578Z"
+  },
+  {
+    "kind": "comment",
+    "input": "https://www.douyin.com/video/7653421528251687673",
+    "id": "7663301386234856251",
+    "post_id": "7653421528251687673",
+    "parent_id": null,
+    "text": "帮你暂停了，赶紧把垫子还回去[尬笑]",
+    "published_at": "2026-07-17T01:23:16.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "followers": null,
+      "verified": null
+    },
+    "likes": 426,
+    "replies": 14,
+    "ip_location": "广东",
+    "fetched_at": "2026-12-17T19:40:39.578Z"
+  }
+]

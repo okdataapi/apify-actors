@@ -1,0 +1,138 @@
+{
+    "title": "Kuaishou (快手) input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "searchQueries": {
+            "title": "Search keywords",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Keywords as you would type them into the Kuaishou search box, one per line.",
+            "prefill": [
+                "露营装备"
+            ],
+            "sectionCaption": "Search videos",
+            "sectionDescription": "Find videos by keyword."
+        },
+        "sort": {
+            "title": "Sort search results",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "relevance",
+                "latest",
+                "popular"
+            ],
+            "enumTitles": [
+                "Most relevant",
+                "Newest first",
+                "Most liked"
+            ],
+            "default": "relevance",
+            "description": "Order of the search results."
+        },
+        "publishedWithin": {
+            "title": "Published within",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "any",
+                "day",
+                "week",
+                "month"
+            ],
+            "enumTitles": [
+                "Any time",
+                "Last day",
+                "Last week",
+                "Last month"
+            ],
+            "default": "any",
+            "description": "Only videos posted in this period."
+        },
+        "duration": {
+            "title": "Video length",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "any",
+                "under_1_min",
+                "1_to_5_min",
+                "over_5_min"
+            ],
+            "enumTitles": [
+                "Any length",
+                "Under 1 minute",
+                "1 to 5 minutes",
+                "Over 5 minutes"
+            ],
+            "default": "any",
+            "description": "Only videos of this length."
+        },
+        "maxVideosPerQuery": {
+            "title": "Max videos per keyword",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Search results come in pages of about 10; the last page is kept whole."
+        },
+        "userIds": {
+            "title": "User IDs",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Kuaishou user IDs (digits, not the handle), one per line. A search result's author.id is one. Returns each account's videos.",
+            "sectionCaption": "Videos from accounts",
+            "sectionDescription": "All videos an account has posted."
+        },
+        "profileSort": {
+            "title": "Sort account videos",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "latest",
+                "popular"
+            ],
+            "enumTitles": [
+                "Newest first",
+                "Most popular first"
+            ],
+            "default": "latest",
+            "description": "Order of each account's videos."
+        },
+        "maxVideosPerUser": {
+            "title": "Max videos per account",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 5000,
+            "description": "Videos come in pages of about 20; the last page is kept whole."
+        },
+        "commentVideoUrls": {
+            "title": "Video links or IDs for comments",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Video links (kuaishou.com/short-video/… or v.kuaishou.com share links) or 3x… video IDs, one per line. Returns the top-level comments on each video.",
+            "sectionCaption": "Comments",
+            "sectionDescription": "Comments on videos, with likes and IP region."
+        },
+        "maxCommentsPerVideo": {
+            "title": "Max comments per video",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 5000,
+            "description": "The first page holds 30 to 40 comments, later pages about 10; the last page is kept whole."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-kuaishou-scraper",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

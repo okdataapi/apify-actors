@@ -1,0 +1,104 @@
+{
+    "title": "WeChat Official Accounts (微信公众号) input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results (at most 3 full texts or read counts). This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "accounts": {
+            "title": "Official Accounts",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Original IDs (gh_…), WeChat IDs or account names, one per line. A name is looked up in WeChat Search and the closest account is used. Returns each account's articles, newest first.",
+            "prefill": [
+                "36氪"
+            ],
+            "sectionCaption": "Articles from accounts",
+            "sectionDescription": "The article history of Official Accounts."
+        },
+        "maxArticlesPerAccount": {
+            "title": "Max articles per account",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 2000,
+            "description": "Articles come in pages of about 10; the last page is kept whole."
+        },
+        "searchQueries": {
+            "title": "Search keywords",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Keywords for WeChat Search, one per line. Returns Official Account articles: title, summary, account name, time and link.",
+            "sectionCaption": "Search articles",
+            "sectionDescription": "Find articles on any Official Account by keyword."
+        },
+        "sort": {
+            "title": "Sort search results",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "relevance",
+                "latest",
+                "popular"
+            ],
+            "enumTitles": [
+                "Most relevant",
+                "Newest first",
+                "Most popular"
+            ],
+            "default": "relevance",
+            "description": "Order of the search results."
+        },
+        "publishedWithin": {
+            "title": "Published within",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "any",
+                "day",
+                "week",
+                "half_year"
+            ],
+            "enumTitles": [
+                "Any time",
+                "Last day",
+                "Last week",
+                "Last 6 months"
+            ],
+            "default": "any",
+            "description": "Only articles published in this period."
+        },
+        "maxResultsPerQuery": {
+            "title": "Max articles per keyword",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Search results come in pages of about 20; the last page is kept whole."
+        },
+        "articleUrls": {
+            "title": "Article links for full text",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Article links (mp.weixin.qq.com/s…), one per line. Returns the full text as plain text, with the account and the time it was published.",
+            "sectionCaption": "Full text of articles",
+            "sectionDescription": "Read whole articles from their links."
+        },
+        "metricsArticleUrls": {
+            "title": "Article links for read counts",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Article links (short /s/ links or long links with __biz, mid, idx and sn), one per line. Returns reads, likes, 在看, shares, saves and comments right now.",
+            "sectionCaption": "Read counts of articles",
+            "sectionDescription": "How an article performs, from its link."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-wechat-official-account-articles",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

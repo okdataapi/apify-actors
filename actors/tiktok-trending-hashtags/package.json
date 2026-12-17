@@ -1,0 +1,17 @@
+{
+    "name": "tiktok-trending-hashtags",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Get the hashtags rising on TikTok in 27 countries, from TikTok's own trend board: rank, views in the period, video count and interest curve. By country, period and industry.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

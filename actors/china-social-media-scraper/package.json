@@ -1,0 +1,17 @@
+{
+    "name": "china-social-media-scraper",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Search one keyword across Douyin 抖音, Xiaohongshu 小红书, Weibo 微博, Bilibili B站, Kuaishou 快手, WeChat 微信 and Zhihu 知乎 in one run. Same fields on every platform. No login.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

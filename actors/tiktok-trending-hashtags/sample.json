@@ -1,0 +1,22 @@
+[
+  {
+    "kind": "trend",
+    "input": "US",
+    "platform": "tiktok",
+    "rank": 1,
+    "name": "silverpalace",
+    "heat": 34192716,
+    "url": "https://www.tiktok.com/tag/silverpalace",
+    "fetched_at": "2026-12-17T19:42:47.794Z"
+  },
+  {
+    "kind": "trend",
+    "input": "US",
+    "platform": "tiktok",
+    "rank": 2,
+    "name": "punchthemonkey",
+    "heat": 83009331,
+    "url": "https://www.tiktok.com/tag/punchthemonkey",
+    "fetched_at": "2026-12-17T19:42:47.794Z"
+  }
+]

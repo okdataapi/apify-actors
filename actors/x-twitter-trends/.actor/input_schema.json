@@ -1,0 +1,35 @@
+{
+    "title": "X trends input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "countries": {
+            "title": "Countries",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Two-letter country codes (US, GB, JP, IN…), one per line, or \"worldwide\". Empty means worldwide.",
+            "prefill": [
+                "worldwide",
+                "US"
+            ]
+        },
+        "maxTrendsPerCountry": {
+            "title": "Max trends per country",
+            "type": "integer",
+            "default": 30,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "A list has about 30 trends."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-x-twitter-trends",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

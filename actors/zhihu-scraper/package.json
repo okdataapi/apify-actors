@@ -1,0 +1,17 @@
+{
+    "name": "zhihu-scraper",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Scrape Zhihu (知乎) answers and articles by keyword, and every answer to a question. No login, no cookies. Full text, upvotes, comments, saves and author.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

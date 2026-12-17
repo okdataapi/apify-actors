@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "douyin-hot-search",
+    "title": "Douyin 抖音 Hot Search 热搜榜 Scraper – Trending Topics",
+    "description": "Get the Douyin (抖音) hot search list (热搜榜) and other boards: rising hotspots, most searched, entertainment, society, seeding and challenges, with rank and heat.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}

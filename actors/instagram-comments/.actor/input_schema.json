@@ -1,0 +1,34 @@
+{
+    "title": "Instagram comments input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "postUrls": {
+            "title": "Post or reel links",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Post or reel links (instagram.com/p/… or /reel/…) or shortcodes, one per line.",
+            "prefill": [
+                "https://www.instagram.com/p/DeCPVhERA8e/"
+            ]
+        },
+        "maxCommentsPerPost": {
+            "title": "Max comments per post",
+            "type": "integer",
+            "default": 45,
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Comments come in pages of about 15, newest first; the last page is kept whole."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-instagram-comments",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

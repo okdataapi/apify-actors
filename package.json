@@ -1,0 +1,20 @@
+{
+    "name": "okdata-apify-actors",
+    "version": "1.0.0",
+    "private": true,
+    "description": "okdata Actors for the Apify Store: Xiaohongshu, Douyin, WeChat, Kuaishou, Bilibili, Weibo, Zhihu and more, from one okdata API key.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "build": "node scripts/build.mjs",
+        "test": "node test/run.mjs",
+        "check-catalog": "node scripts/check-catalog.mjs",
+        "test:sdk": "node test/sdk-charging.mjs"
+    },
+    "devDependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

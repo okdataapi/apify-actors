@@ -1,0 +1,17 @@
+{
+    "name": "bilibili-comments",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Scrape the comments on Bilibili (B站) videos: text, likes, reply counts, IP region and time, hottest or newest first. Paste video links, no login.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

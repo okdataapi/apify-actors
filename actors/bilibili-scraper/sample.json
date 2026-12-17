@@ -1,0 +1,55 @@
+[
+  {
+    "kind": "video",
+    "input": "Claude Code 教程",
+    "id": "BV1KjoxBoEQJ",
+    "url": "https://www.bilibili.com/video/BV1KjoxBoEQJ",
+    "type": "video",
+    "title": "8分钟搞定！Claude Code 保姆级安装+原理+真实用法（国内直连）",
+    "text": "本期视频因为白菜要毕业了，up伤心过度导致了拖更（）",
+    "lang": "zh",
+    "published_at": "2026-04-22T09:02:25.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": null,
+      "name": "(hidden)",
+      "avatar_url": "(hidden)"
+    },
+    "metrics": {
+      "views": 2226100,
+      "likes": 75378,
+      "comments": 17288,
+      "favorites": 126908
+    },
+    "images": [
+      "https://i1.hdslb.com/bfs/archive/dcd2f9c5c0ab0be7a5b8ba69f0efe0d4b958898a.jpg"
+    ],
+    "hashtags": [
+      "ClaudeCode",
+      "Claude code",
+      "vibecoding",
+      "AI IN ALL！",
+      "AI智能体"
+    ],
+    "fetched_at": "2026-12-17T19:38:15.516Z"
+  },
+  {
+    "kind": "comment",
+    "input": "https://www.bilibili.com/video/BV1CV1szzEV4",
+    "id": "322575825361",
+    "post_id": "BV1CV1szzEV4",
+    "parent_id": null,
+    "text": "桀桀，评论区人机太多了，都是宣传自家代理的[无限暖暖_毛线汪汪]",
+    "published_at": "2026-12-08T09:40:13.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": null,
+      "name": "(hidden)",
+      "avatar_url": "(hidden)"
+    },
+    "likes": 9,
+    "replies": 0,
+    "ip_location": null,
+    "fetched_at": "2026-12-17T19:39:21.209Z"
+  }
+]

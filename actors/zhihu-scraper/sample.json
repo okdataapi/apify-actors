@@ -1,0 +1,52 @@
+[
+  {
+    "kind": "post",
+    "input": "咖啡机推荐",
+    "id": "114770929599",
+    "url": "https://www.zhihu.com/question/350733202/answer/114770929599",
+    "type": "text",
+    "title": "为什么不建议买一千左右的咖啡机?",
+    "text": "当你弄懂了咖啡制作原理，千元的咖啡机肯定不会买，要买千元以下的、300元左右就行了。\n咖啡机二个重要零件：过滤网、水泵。\n粉碗的过滤网的细度非常重要，要细，这样咖啡豆才可以磨的很细，才有更好的浸出有效成分，而咖啡颗粒不会流出。\n既然细度够高，阻力必然很大，这就要求水泵压力高。\n所以，性能指标中给出15bar以上的咖啡机，就是好咖啡机，就可以入手了。这个指标表示压力够大、过滤够细，其它的功能基本没用。有的咖啡机甚至把温度控制PID调节都弄…",
+    "lang": "zh",
+    "published_at": "2025-03-02T23:48:04.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "followers": 4596
+    },
+    "metrics": {
+      "likes": 151,
+      "comments": 202,
+      "favorites": 0
+    },
+    "images": null,
+    "fetched_at": "2026-12-17T19:40:03.192Z"
+  },
+  {
+    "kind": "answer",
+    "input": "https://www.zhihu.com/question/55043447",
+    "id": "142370909",
+    "url": "https://www.zhihu.com/question/55043447/answer/142370909",
+    "type": "text",
+    "title": "求大佬推荐一款家用意式咖啡机顺便说下价钱？",
+    "text": "首先了解几个概念：\n1、做意式咖啡，磨豆机和咖啡机同样重要，甚至更重要，所以在你预算可以承受的范围内买一台最好的磨。我也会简单推荐一下。\n2、9bar，这个是意式咖啡萃取时候压强，为什么要说这个，因为你打开某宝搜意式咖啡机，会看到很多头图说什么15bar的咖啡机，而且多是几百、一千出头的玩具机，这里说的15bar是泵的最高输出压，而非冲煮头的实际冲煮压力，要么店主不懂意式咖啡机器；要么，呵呵，故意误导你。无论哪种情况，你都可以直接pas…",
+    "lang": "zh",
+    "published_at": "2017-01-23T02:28:14.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "followers": 3640
+    },
+    "metrics": {
+      "likes": 228,
+      "comments": 34,
+      "favorites": 698
+    },
+    "images": null,
+    "fetched_at": "2026-12-17T19:40:07.310Z"
+  }
+]

@@ -1,0 +1,138 @@
+{
+    "title": "TikTok trending hashtags input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "countries": {
+            "title": "Countries",
+            "type": "array",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "US",
+                    "GB",
+                    "CA",
+                    "AU",
+                    "DE",
+                    "FR",
+                    "IT",
+                    "ES",
+                    "JP",
+                    "KR",
+                    "TW",
+                    "ID",
+                    "MY",
+                    "PH",
+                    "SG",
+                    "TH",
+                    "VN",
+                    "BR",
+                    "MX",
+                    "AR",
+                    "CO",
+                    "TR",
+                    "SA",
+                    "AE",
+                    "EG",
+                    "IL",
+                    "ZA"
+                ]
+            },
+            "default": [
+                "US"
+            ],
+            "prefill": [
+                "US",
+                "GB"
+            ],
+            "description": "Countries whose trend board to read (two-letter codes). Each country is about 50 hashtags."
+        },
+        "period": {
+            "title": "Period",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "7d",
+                "30d",
+                "90d"
+            ],
+            "enumTitles": [
+                "Last 7 days",
+                "Last 30 days",
+                "Last 90 days"
+            ],
+            "default": "7d",
+            "description": "The period the ranking counts."
+        },
+        "industry": {
+            "title": "Industry",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "any",
+                "apparel",
+                "appliances",
+                "apps",
+                "baby",
+                "beauty",
+                "business_services",
+                "education",
+                "finance",
+                "food",
+                "games",
+                "health",
+                "home_improvement",
+                "household",
+                "news_entertainment",
+                "pets",
+                "sports",
+                "tech",
+                "travel",
+                "vehicles"
+            ],
+            "enumTitles": [
+                "All industries",
+                "Apparel",
+                "Appliances",
+                "Apps",
+                "Baby",
+                "Beauty",
+                "Business services",
+                "Education",
+                "Finance",
+                "Food",
+                "Games",
+                "Health",
+                "Home improvement",
+                "Household",
+                "News entertainment",
+                "Pets",
+                "Sports",
+                "Tech",
+                "Travel",
+                "Vehicles"
+            ],
+            "default": "any",
+            "description": "One industry gives its top 3 hashtags; all industries gives the full board."
+        },
+        "maxHashtagsPerCountry": {
+            "title": "Max hashtags per country",
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "A board has about 50 hashtags."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-tiktok-trending-hashtags",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

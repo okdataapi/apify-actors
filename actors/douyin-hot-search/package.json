@@ -1,0 +1,17 @@
+{
+    "name": "douyin-hot-search",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Get the Douyin (抖音) hot search list (热搜榜) and other boards: rising hotspots, most searched, entertainment, society, seeding and challenges, with rank and heat.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

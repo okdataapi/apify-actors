@@ -1,0 +1,22 @@
+[
+  {
+    "kind": "trend",
+    "input": "worldwide",
+    "platform": "x",
+    "rank": 1,
+    "name": "Epstein",
+    "heat": null,
+    "url": "https://x.com/search?q=Epstein",
+    "fetched_at": "2026-12-17T19:43:25.773Z"
+  },
+  {
+    "kind": "trend",
+    "input": "worldwide",
+    "platform": "x",
+    "rank": 2,
+    "name": "الهلال",
+    "heat": null,
+    "url": "https://x.com/search?q=%D8%A7%D9%84%D9%87%D9%84%D8%A7%D9%84",
+    "fetched_at": "2026-12-17T19:43:25.773Z"
+  }
+]

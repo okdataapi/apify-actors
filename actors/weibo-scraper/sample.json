@@ -1,0 +1,63 @@
+[
+  {
+    "kind": "post",
+    "input": "新品发布",
+    "id": "5375795899925316",
+    "url": "https://weibo.com/6011877859/RvNNrFE1K",
+    "type": "image",
+    "text": "明天晚上19:00\nvivo S70发布会见！ ​",
+    "lang": "zh",
+    "published_at": "2026-12-13T14:44:43.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": null,
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "followers": 624022,
+      "verified": false
+    },
+    "metrics": {
+      "views": null,
+      "likes": 1506,
+      "comments": 555,
+      "reposts": 14
+    },
+    "images": [
+      "https://wx1.sinaimg.cn/orh960/006yRe3Vgy1ijzmp4jlojj32dc35snpd.jpg",
+      "https://wx2.sinaimg.cn/orh960/006yRe3Vgy1ijzmp76z5uj31o0280h5p.jpg"
+    ],
+    "hashtags": null,
+    "fetched_at": "2026-12-17T19:39:43.596Z"
+  },
+  {
+    "kind": "trend",
+    "input": "main",
+    "platform": "weibo",
+    "rank": 1,
+    "name": "后会友期正片删光文王线",
+    "heat": 172493,
+    "url": "https://s.weibo.com/weibo?q=%23%E5%90%8E%E4%BC%9A%E5%8F%8B%E6%9C%9F%E6%AD%A3%E7%89%87%E5%88%A0%E5%85%89%E6%96%87%E7%8E%8B%E7%BA%BF%23",
+    "fetched_at": "2026-12-17T19:39:44.906Z"
+  },
+  {
+    "kind": "comment",
+    "input": "https://weibo.com/6011877859/RvNNrFE1K",
+    "id": "5375796852036063",
+    "post_id": "5375795899925316",
+    "parent_id": null,
+    "text": "vivo全平台直播间都能看！上台时间大概是明晚19:18[爱你]",
+    "published_at": "2026-12-13T14:48:30.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "followers": 1539,
+      "verified": false
+    },
+    "likes": 109,
+    "replies": 23,
+    "ip_location": "四川",
+    "fetched_at": "2026-12-17T19:39:56.720Z"
+  }
+]

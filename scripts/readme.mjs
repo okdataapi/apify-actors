@@ -1,0 +1,138 @@
+// Generates each Actor's README.md (the Apify Store page) from its definition and a real sample.
+import { siteUrl } from '../shared/runner.js';
+import { freePlanSentence, VIEWS } from './schemas.mjs';
+
+const price = (usd) => `$${String(usd)}`;
+
+const FIELD_NOTES = {
+    posts: [
+        ['`id`, `url`', 'The item\'s ID and link on the platform.'],
+        ['`type`, `title`, `text`', 'Format (video, image, article…), title where there is one, and the caption or body as plain text.'],
+        ['`published_at`', 'When it was published, ISO 8601 in UTC.'],
+        ['`author`', 'Who posted it: `id`, `username`, `name`, `avatar_url`, `followers`, `verified`.'],
+        ['`metrics`', 'Counts at fetch time: `views`, `likes`, `comments`, `shares`, `favorites` (saves), `reposts`. A count the platform hides is `null`.'],
+        ['`images`, `hashtags`', 'Image URLs and hashtags or topics, where the platform has them.'],
+    ],
+    comments: [
+        ['`id`, `post_id`, `parent_id`', 'The comment, the post it is under, and the comment it replies to (`null` for top-level comments).'],
+        ['`text`, `published_at`', 'What it says and when it was posted.'],
+        ['`author`', 'Who wrote it: `id`, `name`, `avatar_url`.'],
+        ['`likes`, `replies`, `ip_location`', 'Likes, reply count and the region the platform shows next to it.'],
+    ],
+    trends: [
+        ['`rank`, `name`, `heat`', 'Position on the board, the topic or hashtag, and the heat score the platform shows.'],
+        ['`url`', 'Link to the topic page, where there is one.'],
+    ],
+    transcripts: [
+        ['`video_id`, `lang`', 'The video and the language of the transcript.'],
+        ['`text`', 'Everything said in the video, as plain text.'],
+        ['`segments`', 'Timed segments: `start` and `end` in seconds, and `text`.'],
+    ],
+};
+
+const COMMON_FAQ = [
+    ['Do I need an account, cookies or a proxy?', 'No. You do not log in to the platform and you do not need cookies or proxies. Paste keywords, links or IDs and click Start.'],
+    ['How fresh is the data?', 'It is fetched live when the run starts. Every row carries `fetched_at`.'],
+    ['What happens when an input returns nothing?', 'The run carries on with the next input. The `OUTPUT` record of the run lists the inputs that returned nothing, with the reason.'],
+    ['Can I run it on a schedule or send the results somewhere?', 'Yes. Use Apify Schedules to run it daily or hourly, and integrations or webhooks to send results to Google Sheets, Slack, Make, Zapier, n8n or your own API.'],
+    ['What data does it return?', 'Public posts, comments and counts as the platform shows them. It does not return private messages, contact details or follower lists. Use the data in line with the platform\'s terms and the laws that apply to you.'],
+];
+
+function table(header, rows) {
+    return [`| ${header.join(' | ')} |`, `| ${header.map(() => '---').join(' | ')} |`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
+}
+
+function inputTable(def) {
+    const rows = Object.entries(def.input).map(([key, p]) => {
+        const extra = p.enum ? ` Options: ${p.enum.map((v, i) => `\`${v}\`${p.enumTitles ? ` (${p.enumTitles[i]})` : ''}`).join(', ')}.` : '';
+        const dflt = p.default !== undefined ? ` Default: \`${JSON.stringify(p.default)}\`.` : '';
+        return [`\`${key}\``, p.title, `${p.description}${extra}${dflt}`.replace(/\|/g, '\\|')];
+    });
+    rows.push(['`okdataApiKey`', 'okdata API key (optional)', 'Your own okdata API key (secret). Bills the run to your okdata balance instead of per result on Apify.']);
+    return table(['Field', 'Name', 'What it does'], rows);
+}
+
+function eventsTable(def) {
+    const rows = [['Actor start', 'Charged once when a run starts (per GB of memory).', '$0.00005']];
+    for (const [name, ev] of Object.entries(def.events)) rows.push([`\`${name}\``, ev.description, price(ev.priceUsd)]);
+    return table(['Event', 'What it is', 'Price (USD)'], rows);
+}
+
+function getTable(def) {
+    const rows = def.sections.map((s) => {
+        const prop = def.input[s.field];
+        const what = def.readme.returns?.[s.key] ?? '';
+        const events = (s.events ?? [s.event]).map((e) => `\`${e}\``).join(', ');
+        return [prop?.title ?? s.title, what, events];
+    });
+    return table(['You give', 'You get', 'Event'], rows);
+}
+
+function outputFields(def) {
+    const lines = ['| Field | Meaning |', '| --- | --- |',
+        '| `kind` | What the row is: note, video, comment, trend, transcript… |',
+        '| `input` | The keyword, link, ID or board of your input the row came from. |'];
+    if (def.views.length > 1 || def.multiPlatform) lines.push('| `platform` | Platform of the row, where the Actor reads several. |');
+    for (const view of def.views) for (const [f, m] of FIELD_NOTES[view]) lines.push(`| ${f} | ${m} |`);
+    lines.push('| `fetched_at` | When the row was fetched. |');
+    return lines.join('\n');
+}
+
+function relatedList(def, allDefs) {
+    return allDefs.filter((d) => d.name !== def.name).map((d) => `- [${d.title}](https://apify.com/okdata/${d.name})`).join('\n');
+}
+
+export function buildReadme(def, sample, allDefs) {
+    const r = def.readme;
+    const exampleInput = JSON.stringify(r.exampleInput, null, 2);
+    const firstView = VIEWS[def.views[0]].title.toLowerCase();
+    const parts = [
+        `# ${def.title}`,
+        r.intro,
+        `Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.`,
+        '## What you can do with it',
+        r.uses.map((u) => `- ${u}`).join('\n'),
+        '## What you get',
+        getTable(def),
+    ];
+    if (sample?.length) {
+        parts.push('## Sample result', `A real row from a test run${r.sampleNote ? ` (${r.sampleNote})` : ''}. Names are hidden here; your results include them.`,
+            `\`\`\`json\n${JSON.stringify(sample, null, 2)}\n\`\`\``);
+    }
+    parts.push(
+        '## How to use',
+        [
+            `1. Fill in one or more sections of the input: ${r.howTo ?? 'keywords, links or IDs, one per line'}.`,
+            '2. Set how many results you want per entry.',
+            '3. Click **Start**. Watch the rows arrive in the Output tab, then export them or connect them to your tools.',
+        ].join('\n'),
+        'Example input:',
+        `\`\`\`json\n${exampleInput}\n\`\`\``,
+        '## Pricing',
+        'This Actor is priced per result (pay per event): each row in the dataset is one event, at the price of its type below. You do not pay for Apify compute on top.',
+        eventsTable(def),
+        r.costExample ? `Example: ${r.costExample}` : '',
+        'To cap the cost of a run, set **Maximum cost per run** in the run options; the run stops when it reaches it.',
+        '### Apify free plan',
+        `${freePlanSentence(def)} To lift it, upgrade to any paid Apify plan or use your own okdata API key.`,
+        '### Use your own okdata API key',
+        `Paste an okdata API key into **okdata API key (optional)** and the run is billed to your okdata balance at okdata's per-call prices instead of per result on Apify, with no free-plan limit. One okdata key also works for 60+ other platforms through its API and MCP server. A new key comes with $0.20 of trial credit: [get a key at okdata.online](${siteUrl(def)}).`,
+        '## Input',
+        inputTable(def),
+        '## Output',
+        `Each row is one result. The default view of the Output tab shows ${firstView}; the same fields come back on every okdata Actor.`,
+        outputFields(def),
+        'Each run also saves a summary in the key-value store record `OUTPUT`: results per input type, and the inputs that returned nothing with the reason.',
+        '## Use it from code or an AI agent',
+        `Run it through the Apify API and get the rows back in one call (replace \`<APIFY_TOKEN>\` with your Apify API token):`,
+        `\`\`\`bash\ncurl -X POST "https://api.apify.com/v2/acts/okdata~${def.name}/run-sync-get-dataset-items?token=<APIFY_TOKEN>" \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify(r.exampleInput)}'\n\`\`\``,
+        'AI agents can call it as a tool through the Apify MCP server (`https://mcp.apify.com`), or from Python and JavaScript with the Apify client libraries.',
+        '## FAQ',
+        [...(r.faq ?? []), ...COMMON_FAQ].map(([q, a]) => `**${q}**\n\n${a}`).join('\n\n'),
+        '## More okdata Actors',
+        relatedList(def, allDefs),
+        '---',
+        `Built by [okdata](${siteUrl(def)}): public social and content data from 60+ platforms through one API key.`,
+    );
+    return `${parts.filter(Boolean).join('\n\n')}\n`;
+}

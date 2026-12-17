@@ -1,0 +1,59 @@
+{
+    "title": "Douyin hot search input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "boards": {
+            "title": "Boards",
+            "type": "array",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "hot",
+                    "seeding",
+                    "entertainment",
+                    "society",
+                    "challenge",
+                    "rising",
+                    "searches"
+                ],
+                "enumTitles": [
+                    "Hot search 热搜榜",
+                    "Seeding 种草榜",
+                    "Entertainment 娱乐榜",
+                    "Society 社会榜",
+                    "Challenges 挑战榜",
+                    "Rising hotspots 上升热点",
+                    "Most searched 搜索榜"
+                ]
+            },
+            "default": [
+                "hot"
+            ],
+            "prefill": [
+                "hot",
+                "rising"
+            ],
+            "description": "Boards to read, each about 50 entries with rank and heat."
+        },
+        "maxEntriesPerBoard": {
+            "title": "Max entries per board",
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "A board has about 50 entries."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-douyin-hot-search",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

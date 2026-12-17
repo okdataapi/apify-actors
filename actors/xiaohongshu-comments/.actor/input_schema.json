@@ -1,0 +1,49 @@
+{
+    "title": "Xiaohongshu comments input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "noteUrls": {
+            "title": "Note links or IDs",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Full note links (xiaohongshu.com/explore/…) or 24-character note IDs, one per line.",
+            "prefill": [
+                "https://www.xiaohongshu.com/explore/688f78f0000000002203a87b"
+            ]
+        },
+        "sort": {
+            "title": "Sort comments",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "latest",
+                "most_liked"
+            ],
+            "enumTitles": [
+                "Newest first",
+                "Most liked first"
+            ],
+            "default": "latest",
+            "description": "Order of the comments."
+        },
+        "maxCommentsPerNote": {
+            "title": "Max comments per note",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 5000,
+            "description": "Comments come in pages of about 10; the last page is kept whole."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-xiaohongshu-comments",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

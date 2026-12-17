@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "xiaohongshu-comments",
+    "title": "Xiaohongshu (RedNote) 小红书 Comments Scraper – No Login",
+    "description": "Scrape the comments on Xiaohongshu (RedNote, 小红书) notes: text, likes, reply counts, IP region and time. Paste note links, no login, no cookies.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}

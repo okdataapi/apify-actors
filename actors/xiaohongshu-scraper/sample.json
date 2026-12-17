@@ -1,0 +1,57 @@
+[
+  {
+    "kind": "note",
+    "input": "防晒霜 推荐",
+    "id": "67f791f2000000001d03bb5c",
+    "url": "https://www.xiaohongshu.com/explore/67f791f2000000001d03bb5c?xsec_token=YBIIATh1F_4uEJz78ZcUOHDLOH-2W38ta4kLhlt0LjPeY%3D",
+    "type": "video",
+    "title": "用过那么多支防晒，她终于遇到了本命款！",
+    "text": "﻿#FanBeauty ﻿ ﻿#防晒分享 ﻿ ﻿#遮阳防晒 ﻿ ﻿#防晒必备 ﻿ ﻿#防晒霜 ﻿ ﻿#FanBeauty",
+    "lang": "zh",
+    "published_at": "2025-04-10T09:40:02.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "verified": false
+    },
+    "metrics": {
+      "likes": 8170,
+      "comments": 493,
+      "shares": 518,
+      "favorites": 2982
+    },
+    "images": [
+      "https://sns-na-i11.xhscdn.com/spectrum/1040g34o31gdhuq15k20g4a5jrnnaq7njpm9det8?imageView2/2/w/1440/format/webp/q/45&redImage/frame/0&ap=5&sc=SRH_DTL&sign=10aeda5563da6f520f65199a079cbe96&t=6b243ae6"
+    ],
+    "hashtags": [
+      "FanBeauty",
+      "防晒分享",
+      "遮阳防晒",
+      "防晒必备",
+      "防晒霜"
+    ],
+    "fetched_at": "2026-12-17T19:41:28.843Z"
+  },
+  {
+    "kind": "comment",
+    "input": "https://www.xiaohongshu.com/explore/688f78f0000000002203a87b",
+    "id": "6b1d0697000000001702aa54",
+    "post_id": "688f78f0000000002203a87b",
+    "parent_id": null,
+    "text": "你好，冬天防护可以的哈",
+    "published_at": "2026-12-12T08:32:23.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "verified": null
+    },
+    "likes": 0,
+    "replies": 1,
+    "ip_location": "江苏",
+    "fetched_at": "2026-12-17T19:41:47.306Z"
+  }
+]

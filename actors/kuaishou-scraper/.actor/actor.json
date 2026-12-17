@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "kuaishou-scraper",
+    "title": "Kuaishou 快手 Scraper – Videos, Accounts, Comments, No Login",
+    "description": "Scrape Kuaishou (快手) videos by keyword or account, and video comments. No login, no cookies. Plays, likes, comments, shares and author for every video.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}

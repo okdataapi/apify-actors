@@ -1,0 +1,373 @@
+// Shared run loop for the okdata Actors. Each Actor describes its sections (what to read and
+// which okdata endpoint answers it) in src/actor.js; this file does the rest: key choice,
+// paging, de-duplication, pay-per-event charging, the free-plan limit and the run summary.
+import { createOkdataClient, OkdataError } from './okdata.js';
+import { InputError } from './links.js';
+
+export const FREE_PLAN_MAX_RESULTS = 20;
+export const FREE_PLAN_MAX_CALLS = 3;
+export const APIFY_SHARE = 0.8;
+const MAX_PAGES_PER_ENTRY = 500;
+const STATUS_EVERY_MS = 5000;
+const DATASET_ITEM_EVENT = 'apify-default-dataset-item';
+
+export const siteUrl = (def) => `https://okdata.online/?src=apify-${def.name}`;
+
+/**
+ * Turn a pasted link into the ID an endpoint needs, with one cheap okdata lookup.
+ * Used by section plans: `await lookupId(ctx, '/v1/douyin/get/video', { url }, 'Douyin video')`.
+ */
+export async function lookupId(ctx, path, params, what) {
+    const page = await ctx.lookup(path, { ...params, view: 'brief' });
+    const id = page?.items?.[0]?.id;
+    if (!id) throw new InputError(`Could not find the ${what} for: ${Object.values(params).join(' ').slice(0, 80)}`);
+    return id;
+}
+
+/** Trim, de-duplicate and drop empty lines from a list input (an array or a multi-line string). */
+export function cleanEntries(value) {
+    const list = Array.isArray(value) ? value : (typeof value === 'string' ? value.split('\n') : []);
+    const seen = new Set();
+    const out = [];
+    for (const raw of list) {
+        const entry = String(raw ?? '').trim();
+        if (!entry || seen.has(entry)) continue;
+        seen.add(entry);
+        out.push(entry);
+    }
+    return out;
+}
+
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const usd = (n) => `$${(Math.round(n * 10000) / 10000).toFixed(4)}`;
+
+/** The key that identifies an item within a run, so the same item is pushed (and charged) once. */
+export function itemKey(kind, entry, item) {
+    if (item?.id != null && item.id !== '') return `${kind}:${item.id}`;
+    if (item?.video_id != null) return `${kind}:${item.video_id}`;
+    if (item?.rank != null) return `${kind}:${entry}#${item.rank}:${item.name ?? ''}`;
+    return null;
+}
+
+/** Sections that have something to do, with their cleaned entries, in definition order. */
+export function plannedSections(def, input) {
+    const out = [];
+    for (const section of def.sections) {
+        if (section.enabled && !section.enabled(input)) continue;
+        const entries = section.fixedEntries ? section.fixedEntries(input) : cleanEntries(input[section.field]);
+        if (entries.length) out.push({ section, entries });
+    }
+    return out;
+}
+
+export function noKeyMessage(def) {
+    return 'No okdata API key, so nothing was fetched. Paste your okdata API key into the "okdata API key (optional)" field '
+        + `(get one at ${siteUrl(def)} ; a new key comes with $0.20 of trial credit) and run again.`;
+}
+
+export function freePlanNote() {
+    return `Apify free plan: this run stopped at the free-plan limit (${FREE_PLAN_MAX_RESULTS} results per run, fewer for details and transcripts). `
+        + 'This limit is set by the developer of this Actor, not by Apify. '
+        + 'Upgrade to a paid Apify plan, or use your own okdata API key, to get everything you asked for.';
+}
+
+/** Thrown when the free-plan request limit is used up; ends the run quietly. */
+class FreePlanStop extends Error {}
+
+export function fatalMessage(err, mode, def) {
+    if (mode !== 'your-key') {
+        return 'The data service is unavailable right now, so the run stopped early. '
+            + `Try again later, or use your own okdata API key (${siteUrl(def)} ).`;
+    }
+    const byCode = {
+        unauthorized: `Your okdata API key was refused. Check it, or create one at ${siteUrl(def)} .`,
+        insufficient_balance: `Your okdata balance is too low for the next call. Top up at ${siteUrl(def)} and run again.`,
+        key_budget_exceeded: 'Your okdata key reached the spending limit set on it. Raise the limit in the okdata console or use another key.',
+        key_scope_denied: 'Your okdata key may not read this data. Widen its scope in the okdata console or use another key.',
+        account_suspended: 'The okdata account of this key is suspended. Write to hello@okdata.online.',
+    };
+    return byCode[err.code] ?? `okdata stopped the run: ${err.message}`;
+}
+
+function chooseMode(input, env) {
+    const userKey = String(input.okdataApiKey ?? '').trim();
+    const ownKey = String(env.OKDATA_API_KEY ?? '').trim();
+    if (userKey) return { mode: 'your-key', apiKey: userKey };
+    if (ownKey) return { mode: 'per-result', apiKey: ownKey };
+    return { mode: null, apiKey: null };
+}
+
+/** Per-result billing only runs when every event this run may charge has a price. */
+function setUpCharging(Actor, work, warn) {
+    const manager = Actor.getChargingManager();
+    const pricing = manager.getPricingInfo();
+    const atHome = Actor.isAtHome();
+    const events = new Set(work.flatMap(({ section }) => section.events ?? [section.event]));
+    const missing = atHome ? [...events].filter((name) => !(pricing.perEventPrices?.[name] > 0)) : [];
+    if (!pricing.isPayPerEvent || missing.length) {
+        warn(`Pay-per-event pricing is missing for: ${missing.join(', ') || 'the whole Actor'}.`);
+        return null;
+    }
+    if (atHome && pricing.perEventPrices?.[DATASET_ITEM_EVENT] > 0) {
+        warn(`The ${DATASET_ITEM_EVENT} event has a price; remove it so rows are not charged twice.`);
+    }
+    return { manager, pricing, atHome };
+}
+
+/**
+ * @param {object} def Actor definition (src/actor.js)
+ * @param {object} deps
+ * @param {object} deps.Actor the Apify SDK Actor class (or a test double)
+ * @param {object} [deps.log]
+ * @param {object} [deps.env]
+ * @param {Function} [deps.createClient]
+ */
+export async function runActor(def, { Actor, log = console, env = process.env, createClient = createOkdataClient }) {
+    const warn = (msg) => (log.warning ? log.warning(msg) : log.warn?.(msg));
+    await Actor.init();
+    const input = (await Actor.getInput()) ?? {};
+
+    const { mode, apiKey } = chooseMode(input, env);
+    if (!mode) {
+        warn(noKeyMessage(def));
+        await Actor.exit(noKeyMessage(def), { exitCode: 0 });
+        return;
+    }
+    if (mode === 'your-key' && !/^okd_[\w-]{8,}$/.test(apiKey)) {
+        await Actor.fail(`That does not look like an okdata API key (keys start with okd_). Copy it again from ${siteUrl(def)} .`);
+        return;
+    }
+
+    const work = plannedSections(def, input);
+    if (!work.length) {
+        const fields = def.sections.map((s) => s.title).filter(Boolean);
+        await Actor.exit(`Nothing to do: fill in at least one of: ${[...new Set(fields)].join(', ')}.`, { exitCode: 0 });
+        return;
+    }
+
+    let charging = null;
+    if (mode === 'per-result') {
+        charging = setUpCharging(Actor, work, warn);
+        if (!charging) {
+            await Actor.exit('Per-result billing is not switched on for this Actor yet. '
+                + `Use your own okdata API key instead (${siteUrl(def)} ; a new key comes with $0.20 of trial credit).`, { exitCode: 0 });
+            return;
+        }
+    }
+
+    const isFreePlan = mode === 'per-result' && env.APIFY_USER_IS_PAYING !== '1';
+    const client = createClient({ apiKey, userAgent: `okdata-apify/${def.name}` });
+    const run = new Run({ def, Actor, input, client, charging, isFreePlan, warn });
+
+    let fatal = null;
+    try {
+        await run.all(work);
+    } catch (err) {
+        // Anything unexpected still ends with a summary and a clear status, never a bare crash.
+        if (!(err instanceof OkdataError)) {
+            const detail = String(err?.stack ?? err).split(apiKey).join('okd_***');
+            log.error?.(`Unexpected error: ${detail}`);
+        }
+        fatal = err instanceof OkdataError ? err : new OkdataError('Unexpected error', { code: 'internal', fatal: true });
+    }
+    await run.finish(mode, fatal, log);
+}
+
+class Run {
+    constructor({ def, Actor, input, client, charging, isFreePlan, warn }) {
+        Object.assign(this, { def, Actor, input, client, charging, isFreePlan, warn });
+        this.freeResultsLeft = isFreePlan ? FREE_PLAN_MAX_RESULTS : Infinity;
+        this.freeCallsLeft = isFreePlan ? FREE_PLAN_MAX_CALLS : Infinity;
+        this.stopped = null;
+        this.results = 0;
+        this.bySection = {};
+        this.failed = [];
+        this.seen = new Set();
+        this.duplicates = 0;
+        this.lastStatusAt = 0;
+        this.ctx = { input, lookup: (path, params) => this.call(path, params) };
+    }
+
+    async call(path, params) {
+        if (this.freeCallsLeft <= 0) {
+            this.stopped = this.stopped ?? 'free-plan';
+            throw new FreePlanStop();
+        }
+        this.freeCallsLeft -= 1;
+        return this.client.call(path, params);
+    }
+
+    async status(message) {
+        const now = Date.now();
+        if (now - this.lastStatusAt < STATUS_EVERY_MS) return;
+        this.lastStatusAt = now;
+        await this.Actor.setStatusMessage?.(message);
+    }
+
+    /** Whether the user's maximum charge still covers what the next call costs us. */
+    budgetAllows(plan) {
+        if (!this.charging) return true;
+        const { manager, pricing, atHome } = this.charging;
+        const remaining = manager.calculateMaxEventChargeCountWithinLimit(plan.event);
+        if (remaining <= 0) return false;
+        const price = atHome ? pricing.perEventPrices[plan.event] : 1;
+        const breakEven = Math.ceil((plan.callPrice ?? 0) / (APIFY_SHARE * price));
+        const expected = plan.single ? 1 : (plan.pageSize ?? breakEven);
+        return remaining >= Math.max(1, Math.min(breakEven, expected));
+    }
+
+    async push(rows, plan, sectionKey) {
+        const batch = rows.slice(0, Math.max(0, this.freeResultsLeft));
+        if (!batch.length) return 0;
+        let pushed = batch.length;
+        if (this.charging) {
+            // pushData with an event name charges one event per row and only stores the rows
+            // the run's maximum charge still covers (Actor.charge under the hood).
+            const result = await this.Actor.pushData(batch, plan.event);
+            pushed = Math.min(batch.length, result?.chargedCount ?? batch.length);
+            if (result?.eventChargeLimitReached) this.stopped = this.stopped ?? 'max-charge';
+        } else {
+            await this.Actor.pushData(batch);
+        }
+        this.results += pushed;
+        this.bySection[sectionKey] = (this.bySection[sectionKey] ?? 0) + pushed;
+        this.freeResultsLeft -= pushed;
+        if (this.freeResultsLeft <= 0) this.stopped = this.stopped ?? 'free-plan';
+        return pushed;
+    }
+
+    fail(section, entry, err) {
+        this.failed.push({ section: section.key, input: entry, code: err.code ?? err.name, message: err.message });
+        this.warn(`${section.key} "${entry}": ${err.message}`);
+    }
+
+    async makePlan(section, entry) {
+        const base = {
+            kind: section.kind,
+            event: section.event,
+            path: section.path,
+            callPrice: section.callPrice,
+            pageSize: section.pageSize,
+            single: Boolean(section.single),
+            platform: section.platform,
+            view: section.view ?? this.def.defaultView ?? 'standard',
+        };
+        const extra = (await section.plan(entry, this.input, this.ctx)) ?? {};
+        return { ...base, ...extra, params: { ...(extra.params ?? {}) } };
+    }
+
+    toRows(page, plan, entry, section) {
+        const rows = [];
+        for (const item of page.items) {
+            // Within one section an item is returned (and charged) once, even when two entries find it.
+            const key = itemKey(`${section.key}:${plan.kind}`, entry, item);
+            if (key && this.seen.has(key)) {
+                this.duplicates += 1;
+                continue;
+            }
+            if (key) this.seen.add(key);
+            const row = { kind: plan.kind, input: entry, ...(plan.platform ? { platform: plan.platform } : {}), ...item, fetched_at: page.fetchedAt };
+            rows.push(section.mapRow ? section.mapRow(row, plan) : row);
+        }
+        return rows;
+    }
+
+    async entry(section, entry) {
+        // Check the budget before anything is spent on this entry, link lookups included.
+        if (section.event && !this.budgetAllows({ event: section.event, callPrice: section.callPrice, pageSize: section.pageSize, single: section.single })) {
+            this.stopped = 'max-charge';
+            return;
+        }
+        let plan;
+        try {
+            plan = await this.makePlan(section, entry);
+        } catch (err) {
+            if (err instanceof FreePlanStop) return;
+            if (!(err instanceof InputError || err instanceof OkdataError) || err.fatal) throw err;
+            this.fail(section, entry, err);
+            return;
+        }
+        if (this.stopped) return;
+        const max = plan.single ? 1 : Math.max(1, Number(this.input[section.maxField] ?? section.defaultMax ?? 20));
+        let cursor = null;
+        let got = 0;
+        const duplicatesBefore = this.duplicates;
+        for (let pages = 0; pages < MAX_PAGES_PER_ENTRY && !this.stopped; pages += 1) {
+            if (!this.budgetAllows(plan)) {
+                this.stopped = 'max-charge';
+                return;
+            }
+            let page;
+            try {
+                page = await this.call(plan.path, { ...plan.params, view: plan.view, ...(cursor ? { cursor } : {}) });
+            } catch (err) {
+                if (err instanceof FreePlanStop) return;
+                if (!(err instanceof OkdataError) || err.fatal) throw err;
+                if (plan.fallback && err.code === 'not_found' && got === 0) {
+                    // e.g. a Bilibili video without subtitles: try speech recognition instead.
+                    plan = { ...plan, ...plan.fallback, fallback: null };
+                    continue;
+                }
+                this.fail(section, entry, err);
+                return;
+            }
+            const rows = this.toRows(page, plan, entry, section);
+            got += await this.push(rows, plan, section.key);
+            if (rows.length) await this.status(`${section.title ?? section.key}: ${plural(got, 'result')} for "${entry.slice(0, 40)}"`);
+            const noProgress = rows.length === 0 || page.nextCursor === cursor;
+            if (plan.single || got >= max || !page.nextCursor || noProgress) break;
+            cursor = page.nextCursor;
+        }
+        if (got === 0 && !this.stopped) {
+            const allSeen = this.duplicates > duplicatesBefore;
+            this.failed.push({
+                section: section.key,
+                input: entry,
+                code: allSeen ? 'duplicate' : 'empty',
+                message: allSeen ? 'Every result of this entry was already returned for an earlier entry.' : 'The platform returned no results for this entry.',
+            });
+        }
+    }
+
+    async all(work) {
+        for (const { section, entries } of work) {
+            for (const entry of entries) {
+                if (this.stopped) return;
+                await this.entry(section, entry);
+            }
+        }
+    }
+
+    async finish(mode, fatal, log) {
+        const { Actor, def } = this;
+        const summary = {
+            actor: def.name,
+            billing: mode === 'your-key' ? 'your okdata key' : 'per result on Apify',
+            results: this.results,
+            resultsBySection: this.bySection,
+            okdataSpendUsd: mode === 'your-key' ? this.client.stats.spentUsd : undefined,
+            stoppedBecause: fatal ? (fatal.code === 'internal' ? 'error' : 'service') : this.stopped,
+            freePlanLimit: this.isFreePlan ? { results: FREE_PLAN_MAX_RESULTS, lookups: FREE_PLAN_MAX_CALLS } : undefined,
+            failedEntries: this.failed,
+            finishedAt: new Date().toISOString(),
+        };
+        await Actor.setValue?.('OUTPUT', summary);
+
+        const parts = [`Done: ${plural(this.results, 'result')}.`];
+        if (mode === 'your-key') parts.push(`Billed to your okdata key: ${usd(this.client.stats.spentUsd)}.`);
+        if (this.failed.length) parts.push(`${plural(this.failed.length, 'entry', 'entries')} returned nothing; see the log and the OUTPUT record.`);
+        if (this.stopped === 'max-charge') parts.push('Stopped at the maximum cost per run you set.');
+        if (this.stopped === 'free-plan') parts.push(freePlanNote());
+
+        if (fatal) {
+            const reason = fatal.code === 'internal'
+                ? 'The run stopped on an unexpected error. Results already saved are kept; please try again, and tell us if it happens again.'
+                : fatalMessage(fatal, mode, def);
+            const ref = mode === 'your-key' ? fatal.code : 'service';
+            log.error?.(`${reason} (${ref}${fatal.requestId ? `, request ${fatal.requestId}` : ''})`);
+            await Actor.fail(`${reason} ${this.results ? parts[0] : ''}`.trim());
+            return;
+        }
+        await Actor.exit(parts.join(' '), { exitCode: 0 });
+    }
+}

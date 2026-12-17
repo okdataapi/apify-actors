@@ -1,0 +1,42 @@
+[
+  {
+    "kind": "comment",
+    "input": "https://www.xiaohongshu.com/explore/688f78f0000000002203a87b",
+    "id": "6b1d0697000000001702aa54",
+    "post_id": "688f78f0000000002203a87b",
+    "parent_id": null,
+    "text": "你好，冬天防护可以的哈",
+    "published_at": "2026-12-12T08:32:23.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "verified": null
+    },
+    "likes": 0,
+    "replies": 1,
+    "ip_location": "江苏",
+    "fetched_at": "2026-12-17T19:41:47.306Z"
+  },
+  {
+    "kind": "comment",
+    "input": "https://www.xiaohongshu.com/explore/688f78f0000000002203a87b",
+    "id": "6b00f6100000000031022799",
+    "post_id": "688f78f0000000002203a87b",
+    "parent_id": null,
+    "text": "已拍等我反馈",
+    "published_at": "2026-11-21T01:38:24.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "verified": null
+    },
+    "likes": 0,
+    "replies": 0,
+    "ip_location": "浙江",
+    "fetched_at": "2026-12-17T19:41:47.306Z"
+  }
+]

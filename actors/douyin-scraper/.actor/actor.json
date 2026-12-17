@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "douyin-scraper",
+    "title": "Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login",
+    "description": "Scrape Douyin (抖音, Chinese TikTok) videos by keyword or account, video details and comments. No login, no cookies. Plays, likes, comments, shares, saves, hashtags and author for every video.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}

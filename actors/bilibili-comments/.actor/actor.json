@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "bilibili-comments",
+    "title": "Bilibili B站 Comments Scraper – No Login",
+    "description": "Scrape the comments on Bilibili (B站) videos: text, likes, reply counts, IP region and time, hottest or newest first. Paste video links, no login.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}

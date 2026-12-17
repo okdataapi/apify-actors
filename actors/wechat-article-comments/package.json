@@ -1,0 +1,17 @@
+{
+    "name": "wechat-article-comments",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Scrape the featured comments (精选留言) on WeChat Official Account articles: text, likes, reply counts, IP region and time. Paste article links, no QR login.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

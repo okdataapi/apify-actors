@@ -1,0 +1,17 @@
+{
+    "name": "wechat-channels-scraper",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Scrape WeChat Channels (微信视频号) videos by keyword or account, and their comments. No QR login, no cookies. Likes, comments, shares, saves and time for every video.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

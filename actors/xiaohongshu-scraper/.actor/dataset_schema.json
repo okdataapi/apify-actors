@@ -1,0 +1,321 @@
+{
+    "actorSpecification": 1,
+    "title": "Xiaohongshu (RedNote, 小红书) results",
+    "description": "One row per result. Fields keep the same names on every okdata Actor.",
+    "fields": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+            "kind": {
+                "type": "string",
+                "description": "What the row is: note, video, post, article, comment, answer, trend or transcript."
+            },
+            "input": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "The entry of your input this row came from: the keyword, link, ID or board as you gave it."
+            },
+            "platform": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Platform of the row, on Actors that read several platforms."
+            },
+            "id": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "ID of the item on the platform."
+            },
+            "url": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Link to the item."
+            },
+            "type": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Content format, e.g. video, image, article."
+            },
+            "title": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Title, where the platform has one."
+            },
+            "text": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Caption, body, comment or transcript text."
+            },
+            "lang": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Language code."
+            },
+            "published_at": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "When it was published, ISO 8601 in UTC."
+            },
+            "author": {
+                "type": [
+                    "object",
+                    "null"
+                ],
+                "description": "Who posted it: id, username, name, avatar_url, followers, verified."
+            },
+            "metrics": {
+                "type": [
+                    "object",
+                    "null"
+                ],
+                "description": "Counts at fetch time: views, likes, comments, shares, favorites, reposts. A count the platform hides is null."
+            },
+            "images": {
+                "type": [
+                    "array",
+                    "null"
+                ],
+                "description": "Image URLs."
+            },
+            "hashtags": {
+                "type": [
+                    "array",
+                    "null"
+                ],
+                "description": "Hashtags or topics, without #."
+            },
+            "post_id": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "For comments: the post the comment is under."
+            },
+            "parent_id": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "For comments: the comment it replies to; null for top-level comments."
+            },
+            "likes": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "For comments: likes on the comment."
+            },
+            "replies": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "For comments: replies under it."
+            },
+            "ip_location": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "For comments: the region the platform shows next to it."
+            },
+            "rank": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "For trends: position on the board, 1 is the top."
+            },
+            "name": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "For trends: the topic, hashtag or search term."
+            },
+            "heat": {
+                "type": [
+                    "number",
+                    "null"
+                ],
+                "description": "For trends: the heat score the platform shows."
+            },
+            "video_id": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "For transcripts: ID of the video."
+            },
+            "segments": {
+                "type": [
+                    "array",
+                    "null"
+                ],
+                "description": "For transcripts: timed segments with start, end (seconds) and text."
+            },
+            "ext": {
+                "type": [
+                    "object",
+                    "null"
+                ],
+                "description": "Platform-specific extras."
+            },
+            "fetched_at": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "When the data was fetched, ISO 8601 in UTC."
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Overview: posts",
+            "description": "Notes, videos, posts and articles.",
+            "transformation": {
+                "fields": [
+                    "input",
+                    "title",
+                    "text",
+                    "author.name",
+                    "published_at",
+                    "metrics.views",
+                    "metrics.likes",
+                    "metrics.comments",
+                    "metrics.shares",
+                    "metrics.favorites",
+                    "url"
+                ],
+                "flatten": [
+                    "author",
+                    "metrics"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": {
+                        "label": "Input",
+                        "format": "text"
+                    },
+                    "title": {
+                        "label": "Title",
+                        "format": "text"
+                    },
+                    "text": {
+                        "label": "Text",
+                        "format": "text"
+                    },
+                    "author.name": {
+                        "label": "Author",
+                        "format": "text"
+                    },
+                    "published_at": {
+                        "label": "Published",
+                        "format": "date"
+                    },
+                    "metrics.views": {
+                        "label": "Views",
+                        "format": "number"
+                    },
+                    "metrics.likes": {
+                        "label": "Likes",
+                        "format": "number"
+                    },
+                    "metrics.comments": {
+                        "label": "Comments",
+                        "format": "number"
+                    },
+                    "metrics.shares": {
+                        "label": "Shares",
+                        "format": "number"
+                    },
+                    "metrics.favorites": {
+                        "label": "Saves",
+                        "format": "number"
+                    },
+                    "url": {
+                        "label": "Link",
+                        "format": "link"
+                    }
+                }
+            }
+        },
+        "comments": {
+            "title": "Comments",
+            "description": "Comments, with likes, replies and IP region.",
+            "transformation": {
+                "fields": [
+                    "input",
+                    "text",
+                    "author.name",
+                    "published_at",
+                    "likes",
+                    "replies",
+                    "ip_location",
+                    "post_id"
+                ],
+                "flatten": [
+                    "author"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "input": {
+                        "label": "Input",
+                        "format": "text"
+                    },
+                    "text": {
+                        "label": "Comment",
+                        "format": "text"
+                    },
+                    "author.name": {
+                        "label": "Author",
+                        "format": "text"
+                    },
+                    "published_at": {
+                        "label": "Posted",
+                        "format": "date"
+                    },
+                    "likes": {
+                        "label": "Likes",
+                        "format": "number"
+                    },
+                    "replies": {
+                        "label": "Replies",
+                        "format": "number"
+                    },
+                    "ip_location": {
+                        "label": "IP region",
+                        "format": "text"
+                    },
+                    "post_id": {
+                        "label": "Post ID",
+                        "format": "text"
+                    }
+                }
+            }
+        }
+    }
+}

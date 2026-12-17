@@ -1,0 +1,150 @@
+{
+    "title": "Bilibili (B站) input",
+    "description": "Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "searchQueries": {
+            "title": "Search keywords",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Keywords as you would type them into the Bilibili search box, one per line.",
+            "prefill": [
+                "Claude Code 教程"
+            ],
+            "sectionCaption": "Search videos",
+            "sectionDescription": "Find videos by keyword."
+        },
+        "sort": {
+            "title": "Sort search results",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "relevance",
+                "latest",
+                "most_viewed"
+            ],
+            "enumTitles": [
+                "Most relevant",
+                "Newest first",
+                "Most viewed"
+            ],
+            "default": "relevance",
+            "description": "Order of the search results."
+        },
+        "duration": {
+            "title": "Video length",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "any",
+                "under_10_min",
+                "10_to_30_min",
+                "30_to_60_min",
+                "over_60_min"
+            ],
+            "enumTitles": [
+                "Any length",
+                "Under 10 minutes",
+                "10 to 30 minutes",
+                "30 to 60 minutes",
+                "Over 60 minutes"
+            ],
+            "default": "any",
+            "description": "Only videos of this length."
+        },
+        "since": {
+            "title": "Posted on or after",
+            "type": "string",
+            "editor": "datepicker",
+            "description": "Only videos posted on or after this date (YYYY-MM-DD)."
+        },
+        "until": {
+            "title": "Posted on or before",
+            "type": "string",
+            "editor": "datepicker",
+            "description": "Only videos posted on or before this date (YYYY-MM-DD)."
+        },
+        "maxVideosPerQuery": {
+            "title": "Max videos per keyword",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Search results come in pages of about 20; the last page is kept whole."
+        },
+        "uploaders": {
+            "title": "Uploader links or IDs",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Space links (space.bilibili.com/…) or user IDs (mid, digits), one per line. Returns each uploader's videos.",
+            "sectionCaption": "Videos from uploaders",
+            "sectionDescription": "All videos an uploader has posted."
+        },
+        "uploaderSort": {
+            "title": "Sort uploader videos",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "latest",
+                "most_viewed",
+                "most_favorited"
+            ],
+            "enumTitles": [
+                "Newest first",
+                "Most viewed first",
+                "Most favorited first"
+            ],
+            "default": "latest",
+            "description": "Order of each uploader's videos."
+        },
+        "maxVideosPerUploader": {
+            "title": "Max videos per uploader",
+            "type": "integer",
+            "default": 30,
+            "minimum": 1,
+            "maximum": 5000,
+            "description": "Videos come in pages of 30; the last page is kept whole."
+        },
+        "commentVideoIds": {
+            "title": "Video links or BV IDs for comments",
+            "type": "array",
+            "editor": "stringList",
+            "description": "Video links (bilibili.com/video/BV…) or BV IDs, one per line. Returns the comments on each video.",
+            "sectionCaption": "Comments",
+            "sectionDescription": "Comments on videos, with likes, reply counts and IP region."
+        },
+        "commentSort": {
+            "title": "Sort comments",
+            "type": "string",
+            "editor": "select",
+            "enum": [
+                "hot",
+                "latest"
+            ],
+            "enumTitles": [
+                "Hottest first",
+                "Newest first"
+            ],
+            "default": "hot",
+            "description": "Order of the comments."
+        },
+        "maxCommentsPerVideo": {
+            "title": "Max comments per video",
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "Comments come in pages of about 20; the last page is kept whole."
+        },
+        "okdataApiKey": {
+            "title": "okdata API key (optional)",
+            "type": "string",
+            "editor": "textfield",
+            "isSecret": true,
+            "description": "Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata's per-call prices, with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: https://okdata.online/?src=apify-bilibili-scraper",
+            "sectionCaption": "Use your own okdata API key (optional)",
+            "sectionDescription": "Bill the run to your okdata balance instead of per result on Apify."
+        }
+    }
+}

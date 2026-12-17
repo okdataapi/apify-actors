@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "video-to-text",
+    "title": "Video to Text – Douyin 抖音, Xiaohongshu 小红书, Kuaishou 快手, Bilibili Transcripts",
+    "description": "Turn Douyin, Xiaohongshu (RedNote), Kuaishou and Bilibili videos into text: the full transcript with timed segments, from a link or ID. No login, no downloads.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "input": "./input_schema.json",
+    "dockerfile": "../Dockerfile",
+    "readme": "../README.md",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "defaultMemoryMbytes": 256,
+    "minMemoryMbytes": 128,
+    "maxMemoryMbytes": 1024
+}
