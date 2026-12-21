@@ -175,6 +175,14 @@ export default {
     ],
     readme: {
         intro: 'Get Bilibili (B站, 哔哩哔哩) videos by keyword or from any uploader, and the comments under them. No Bilibili account, no cookies: paste keywords, space links or video links and click Start.',
+        zh: {
+            intro: 'B站视频和 UP 主作品的数据，可以用 okdata 社媒数据 API 的这个 B站 Actor 拿，不用登录，不用 Cookie。关键词搜索可以按相关度、最新或播放量排序，也能按时长和发布日期筛；填 UP 主空间链接或 ID，拿 UP 主的视频列表（最新、最多播放或最多收藏在前）；填视频链接或 BV 号，拿评论。每条视频带标题、简介、播放、点赞、弹幕数、评论数、作者和发布时间。',
+            events: {
+                'search-video': '关键词搜到的视频',
+                'uploader-video': 'UP 主的视频',
+                'video-comment': '评论',
+            },
+        },
         uses: [
             'Research topics, products and creators in China\'s long-form video community.',
             'Track uploaders and how each of their videos does: views, likes, coins, favorites, danmaku.',

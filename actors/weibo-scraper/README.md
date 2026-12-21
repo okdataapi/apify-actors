@@ -4,6 +4,21 @@ Get Weibo (微博) posts by keyword or from any user, the hot search boards (热
 
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
+## 中文说明
+
+微博热搜、关键词搜索和评论数据，可以用 okdata 社媒数据 API 的这个微博 Actor 拿，不用登录微博，不用 Cookie。热搜榜（热搜、文娱、生活、社会）每条带排名、话题、热度和链接；关键词搜索和用户主页返回微博正文、转发数、评论数、点赞数、图片和话题；填微博链接拿评论，带点赞数、回复数和 IP 属地。哪条输入没拿到数据，运行结束后会列在 OUTPUT 记录里，附原因。
+
+按条计费，每条的价格（美元）：
+
+- 关键词搜到的微博：$0.001
+- 热搜榜上的一条：$0.001
+- 用户主页的微博：$0.001
+- 评论：$0.001
+
+怎么用：在 Input 里填关键词、链接或 ID（一行一个），设好每项要几条，点 Start。结果在 Output 里，可以下载 JSON、CSV 或 Excel，也可以用 Apify API 取；用 Apify 的 Schedules 可以每天或每小时定时跑。
+
+已经有 okdata API key 的话，填进 **okdata API key (optional)**，这次运行就按 okdata 的按次价格从 okdata 余额扣费，不再按条计费，也没有 Apify 免费版的条数上限。新注册的 key 带 $0.20 试用额度：[okdata.online](https://okdata.online/?src=apify-weibo-scraper)。
+
 ## What you can do with it
 
 - Monitor what is said about a brand, product or event on Weibo, as it happens.

@@ -90,6 +90,18 @@ export default {
     ],
     readme: {
         intro: 'Search one keyword on Douyin 抖音, Xiaohongshu 小红书 (RedNote), Weibo 微博, Bilibili B站, Kuaishou 快手, WeChat 微信 and Zhihu 知乎 in a single run, and get every result in the same shape: text, link, likes, comments, shares, author and time, with a `platform` column. No logins, no cookies.',
+        zh: {
+            intro: '想让 AI agent 拿到国内社媒的实时数据，可以用 okdata 社媒数据 API 的这个多平台 Actor：一个关键词同时搜抖音、小红书、微博、B站、快手、微信和知乎，运行时现查，每个平台返回同一套字段（标题、正文、点赞、评论、作者、发布时间）。AI agent 可以通过 Apify 的 MCP 服务器（https://mcp.apify.com）把它当工具调用；okdata 自己也有 API 和 MCP 服务器，一个 key 能查的平台更多。',
+            events: {
+                'douyin-video': '抖音视频',
+                'xiaohongshu-note': '小红书笔记',
+                'weibo-post': '微博',
+                'bilibili-video': 'B站视频',
+                'kuaishou-video': '快手视频',
+                'wechat-result': '微信文章或视频号作品',
+                'zhihu-post': '知乎回答或文章',
+            },
+        },
         uses: [
             'See how a brand, product or topic is discussed across Chinese social media in one table.',
             'Compare where a topic is hottest: Douyin videos, RedNote notes, Weibo posts, Bilibili videos, WeChat articles.',

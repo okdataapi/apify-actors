@@ -4,6 +4,21 @@ Get Xiaohongshu (RedNote, 小红书) notes by keyword or from any account, the f
 
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
+## 中文说明
+
+批量获取小红书笔记数据，可以用 okdata 社媒数据 API 的这个小红书 Actor：不用登录小红书，不用 Cookie，也不用开浏览器。一次可以填多个关键词（按综合、最新或最热排序，可以只要视频或图文，也可以限定发布时间）、多个账号主页链接，或者一批笔记链接。笔记链接还能用来拿评论，每条评论带点赞数、回复数、IP 属地和时间。
+
+按条计费，每条的价格（美元）：
+
+- 关键词搜到的笔记：$0.0045
+- 账号主页里的笔记：$0.003
+- 笔记详情（全文、全部图片和各项计数）：$0.06
+- 评论：$0.006
+
+怎么用：在 Input 里填关键词、链接或 ID（一行一个），设好每项要几条，点 Start。结果在 Output 里，可以下载 JSON、CSV 或 Excel，也可以用 Apify API 取；用 Apify 的 Schedules 可以每天或每小时定时跑。
+
+已经有 okdata API key 的话，填进 **okdata API key (optional)**，这次运行就按 okdata 的按次价格从 okdata 余额扣费，不再按条计费，也没有 Apify 免费版的条数上限。新注册的 key 带 $0.20 试用额度：[okdata.online](https://okdata.online/?src=apify-xiaohongshu-scraper)。
+
 ## What you can do with it
 
 - Find what people say about a product, brand or category on RedNote, with likes and saves to rank it.

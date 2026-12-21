@@ -82,6 +82,29 @@ function relatedList(def, allDefs) {
     return allDefs.filter((d) => d.name !== def.name).map((d) => `- [${d.title}](https://apify.com/okdata/${d.name})`).join('\n');
 }
 
+// Optional Chinese section (readme.zh): an intro written for the Actor, then the price of every
+// event under a Chinese name, so Chinese questions find the page and read the prices in place.
+const ZH_HOW_TO = '怎么用：在 Input 里填关键词、链接或 ID（一行一个），设好每项要几条，点 Start。结果在 Output 里，可以下载 JSON、CSV 或 Excel，也可以用 Apify API 取；用 Apify 的 Schedules 可以每天或每小时定时跑。';
+
+function zhSection(def) {
+    const zh = def.readme.zh;
+    if (!zh) return [];
+    const names = Object.keys(def.events);
+    const missing = names.filter((n) => !zh.events?.[n]);
+    const unknown = Object.keys(zh.events ?? {}).filter((n) => !def.events[n]);
+    if (missing.length || unknown.length) {
+        throw new Error(`${def.name}: readme.zh.events must name every event (missing: ${missing.join(', ') || 'none'}; unknown: ${unknown.join(', ') || 'none'})`);
+    }
+    return [
+        '## 中文说明',
+        zh.intro,
+        '按条计费，每条的价格（美元）：',
+        names.map((n) => `- ${zh.events[n]}：${price(def.events[n].priceUsd)}`).join('\n'),
+        ZH_HOW_TO,
+        `已经有 okdata API key 的话，填进 **okdata API key (optional)**，这次运行就按 okdata 的按次价格从 okdata 余额扣费，不再按条计费，也没有 Apify 免费版的条数上限。新注册的 key 带 $0.20 试用额度：[okdata.online](${siteUrl(def)})。`,
+    ];
+}
+
 export function buildReadme(def, sample, allDefs) {
     const r = def.readme;
     const exampleInput = JSON.stringify(r.exampleInput, null, 2);
@@ -90,6 +113,7 @@ export function buildReadme(def, sample, allDefs) {
         `# ${def.title}`,
         r.intro,
         `Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.`,
+        ...zhSection(def),
         '## What you can do with it',
         r.uses.map((u) => `- ${u}`).join('\n'),
         '## What you get',

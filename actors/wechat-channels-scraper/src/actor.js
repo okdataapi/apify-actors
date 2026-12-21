@@ -141,6 +141,14 @@ export default {
     ],
     readme: {
         intro: 'Get WeChat Channels (微信视频号) videos by keyword or from any account, and the comments under them. No QR login, no cookies, no phone: paste keywords, account names or video links and click Start.',
+        zh: {
+            intro: '视频号的作品和评论数据，可以用 okdata 社媒数据 API 的这个视频号 Actor 拿，不用扫码登录微信，不用 Cookie。按关键词搜作品，返回描述、账号名、发布时间、时长和链接；按账号拿作品列表，还带点赞、评论、转发和收藏数；填作品 ID 或链接拿评论，带点赞数、回复数、IP 属地和时间。',
+            events: {
+                'search-video': '关键词搜到的作品',
+                'account-video': '账号下的作品',
+                'video-comment': '评论',
+            },
+        },
         uses: [
             'Find what is posted on Channels about your market, brand or product.',
             'Monitor competitors\' and creators\' Channels accounts and how each video does.',

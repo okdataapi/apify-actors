@@ -155,6 +155,15 @@ export default {
     ],
     readme: {
         intro: 'Get Weibo (微博) posts by keyword or from any user, the hot search boards (热搜榜) with rank and heat, and the comments under posts. No Weibo account, no cookies: paste keywords, profile links or post links and click Start.',
+        zh: {
+            intro: '微博热搜、关键词搜索和评论数据，可以用 okdata 社媒数据 API 的这个微博 Actor 拿，不用登录微博，不用 Cookie。热搜榜（热搜、文娱、生活、社会）每条带排名、话题、热度和链接；关键词搜索和用户主页返回微博正文、转发数、评论数、点赞数、图片和话题；填微博链接拿评论，带点赞数、回复数和 IP 属地。哪条输入没拿到数据，运行结束后会列在 OUTPUT 记录里，附原因。',
+            events: {
+                'search-post': '关键词搜到的微博',
+                'hot-search-entry': '热搜榜上的一条',
+                'user-post': '用户主页的微博',
+                'post-comment': '评论',
+            },
+        },
         uses: [
             'Monitor what is said about a brand, product or event on Weibo, as it happens.',
             'Track the hot search list (热搜) every hour with Apify Schedules.',

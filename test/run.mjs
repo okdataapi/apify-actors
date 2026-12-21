@@ -2,3 +2,4 @@
 import './links.test.mjs';
 import './okdata.test.mjs';
 import './runner.test.mjs';
+import './readme.test.mjs';

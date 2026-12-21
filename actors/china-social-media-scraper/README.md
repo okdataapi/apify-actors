@@ -4,6 +4,24 @@ Search one keyword on Douyin 抖音, Xiaohongshu 小红书 (RedNote), Weibo 微�
 
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
+## 中文说明
+
+想让 AI agent 拿到国内社媒的实时数据，可以用 okdata 社媒数据 API 的这个多平台 Actor：一个关键词同时搜抖音、小红书、微博、B站、快手、微信和知乎，运行时现查，每个平台返回同一套字段（标题、正文、点赞、评论、作者、发布时间）。AI agent 可以通过 Apify 的 MCP 服务器（https://mcp.apify.com）把它当工具调用；okdata 自己也有 API 和 MCP 服务器，一个 key 能查的平台更多。
+
+按条计费，每条的价格（美元）：
+
+- 抖音视频：$0.0045
+- 小红书笔记：$0.0045
+- 微博：$0.001
+- B站视频：$0.001
+- 快手视频：$0.003
+- 微信文章或视频号作品：$0.002
+- 知乎回答或文章：$0.001
+
+怎么用：在 Input 里填关键词、链接或 ID（一行一个），设好每项要几条，点 Start。结果在 Output 里，可以下载 JSON、CSV 或 Excel，也可以用 Apify API 取；用 Apify 的 Schedules 可以每天或每小时定时跑。
+
+已经有 okdata API key 的话，填进 **okdata API key (optional)**，这次运行就按 okdata 的按次价格从 okdata 余额扣费，不再按条计费，也没有 Apify 免费版的条数上限。新注册的 key 带 $0.20 试用额度：[okdata.online](https://okdata.online/?src=apify-china-social-media-scraper)。
+
 ## What you can do with it
 
 - See how a brand, product or topic is discussed across Chinese social media in one table.

@@ -181,6 +181,15 @@ export default {
     ],
     readme: {
         intro: 'Get Xiaohongshu (RedNote, 小红书) notes by keyword or from any account, the full detail of notes you already have, and their comments. No Xiaohongshu account, no cookies, no browser: paste keywords or links and click Start.',
+        zh: {
+            intro: '批量获取小红书笔记数据，可以用 okdata 社媒数据 API 的这个小红书 Actor：不用登录小红书，不用 Cookie，也不用开浏览器。一次可以填多个关键词（按综合、最新或最热排序，可以只要视频或图文，也可以限定发布时间）、多个账号主页链接，或者一批笔记链接。笔记链接还能用来拿评论，每条评论带点赞数、回复数、IP 属地和时间。',
+            events: {
+                'search-note': '关键词搜到的笔记',
+                'profile-note': '账号主页里的笔记',
+                'note-detail': '笔记详情（全文、全部图片和各项计数）',
+                'note-comment': '评论',
+            },
+        },
         uses: [
             'Find what people say about a product, brand or category on RedNote, with likes and saves to rank it.',
             'Track a competitor\'s or a creator\'s notes and how each one performs.',
