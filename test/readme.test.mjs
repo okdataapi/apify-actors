@@ -4,12 +4,14 @@ import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildReadme } from '../scripts/readme.mjs';
+import { inputSchema, PER_RESULT_PRICING, PUBLIC_ACTORS } from '../scripts/schemas.mjs';
 
 const ACTORS = join(dirname(fileURLToPath(import.meta.url)), '..', 'actors');
 
 const demoDef = (zh) => ({
     name: 'demo-scraper',
     title: 'Demo Scraper',
+    platformName: 'Demo',
     views: ['posts'],
     events: {
         'search-post': { title: 'Post', description: 'One post.', priceUsd: 0.001 },
@@ -28,8 +30,8 @@ const demoDef = (zh) => ({
 
 const zh = { intro: '中文开头一段。', events: { 'search-post': '关键词搜到的帖子', 'post-comment': '评论' } };
 
-test('a Chinese section with every event price follows the intro when readme.zh is set', () => {
-    const md = buildReadme(demoDef(zh), [], []);
+test('with per-result pricing, a Chinese section with every event price follows the intro', () => {
+    const md = buildReadme(demoDef(zh), [], [], { perResult: true });
     const at = (s) => md.indexOf(s);
     assert.ok(at('## 中文说明') > at('Intro in English.'));
     assert.ok(at('## 中文说明') < at('## What you can do with it'));
@@ -56,7 +58,7 @@ test('the first five Actors to publish carry a Chinese section that builds', asy
     const names = readdirSync(ACTORS).filter((n) => existsSync(join(ACTORS, n, 'src', 'actor.js')));
     const defs = await Promise.all(names.map(async (n) => (await import(pathToFileURL(join(ACTORS, n, 'src', 'actor.js')).href)).default));
     const withZh = defs.filter((d) => d.readme.zh).map((d) => d.name).sort();
-    for (const name of ['bilibili-scraper', 'china-social-media-scraper', 'wechat-channels-scraper', 'weibo-scraper', 'xiaohongshu-scraper']) {
+    for (const name of PUBLIC_ACTORS) {
         assert.ok(withZh.includes(name), `${name} has no readme.zh`);
     }
     for (const def of defs.filter((d) => d.readme.zh)) {
@@ -64,4 +66,38 @@ test('the first five Actors to publish carry a Chinese section that builds', asy
         assert.ok(md.includes('## 中文说明'), def.name);
         assert.ok(md.includes('okdata 社媒数据 API'), `${def.name}: the Chinese intro names the brand`);
     }
+});
+
+test('without per-result pricing the README offers a free sample and an own key, and shows no event prices', () => {
+    const md = buildReadme(demoDef(zh), [], [], { perResult: false });
+    assert.ok(md.includes('## Pricing'));
+    assert.match(md, /free sample/i);
+    assert.match(md, /at most 20 results/);
+    assert.doesNotMatch(md, /priced per result|per result on Apify|Maximum cost per run/);
+    assert.ok(!md.includes('$0.001') && !md.includes('$0.0015'), 'event prices are not shown');
+    assert.ok(md.includes('不填 key 也能免费试用'));
+    assert.ok(!md.includes('按条计费'));
+    assert.match(md, /new okdata accounts get \$0\.20 of trial credit/);
+    assert.ok(md.includes('新账户第一次登录送 $0.20 试用额度'));
+});
+
+test('without per-result pricing the input form offers a free sample, not per-result billing', () => {
+    const text = JSON.stringify(inputSchema(demoDef(zh), { perResult: false }));
+    assert.match(text, /free sample/i);
+    assert.doesNotMatch(text, /per result on Apify|Pricing tab|per-result charge/);
+});
+
+test('README and input form follow PER_RESULT_PRICING unless told otherwise', () => {
+    const def = demoDef(zh);
+    assert.equal(buildReadme(def, [], []), buildReadme(def, [], [], { perResult: PER_RESULT_PRICING }));
+    assert.deepEqual(inputSchema(def), inputSchema(def, { perResult: PER_RESULT_PRICING }));
+});
+
+test('More okdata Actors links only the public ones, never itself', async () => {
+    const names = readdirSync(ACTORS).filter((n) => existsSync(join(ACTORS, n, 'src', 'actor.js')));
+    const defs = await Promise.all(names.map(async (n) => (await import(pathToFileURL(join(ACTORS, n, 'src', 'actor.js')).href)).default));
+    const def = defs.find((d) => d.name === 'xiaohongshu-scraper');
+    const md = buildReadme(def, [], defs);
+    const linked = [...md.matchAll(/https:\/\/apify\.com\/okdata\/([a-z0-9-]+)/g)].map((m) => m[1]);
+    assert.deepEqual([...new Set(linked)].sort(), PUBLIC_ACTORS.filter((n) => n !== def.name).sort());
 });

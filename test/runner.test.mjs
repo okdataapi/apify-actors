@@ -71,20 +71,64 @@ test('a malformed own key fails before any call', async () => {
     assert.equal(createClient.calls.length, 0);
 });
 
-test('per-result mode refuses to run when the platform has no price for an event', async () => {
-    const Actor = fakeActor({ input: { q: ['coffee'] }, atHome: true, prices: {} });
-    const createClient = fakeClientFactory({});
-    await runActor(def, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient });
-    assert.match(Actor.state.exit, /Per-result billing is not switched on/);
-    assert.equal(createClient.calls.length, 0);
+const collect = () => {
+    const warnings = [];
+    return { warnings, log: { ...quietLog, warning: (m) => warnings.push(m) } };
+};
+
+test('without pay-per-event pricing, a run on our key is a free sample, for paying users too', async () => {
+    const Actor = fakeActor({ input: { q: ['coffee', 'tea'], max: 100 }, atHome: true, isPayPerEvent: false });
+    const { warnings, log } = collect();
+    const createClient = fakeClientFactory(() => ({ items: items(10, `p${Math.random()}`), nextCursor: 'more' }));
+    await runActor(def, { Actor, log, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient });
+    assert.equal(Actor.state.pushed.length, FREE_PLAN_MAX_RESULTS);
+    assert.deepEqual(Actor.state.charged, {});
+    assert.ok(createClient.calls.length <= 3);
+    assert.match(Actor.state.exit, /free sample/i);
+    assert.match(Actor.state.exit, /your own okdata API key/);
+    assert.match(Actor.state.exit, /\$0\.20 of trial credit/);
+    assert.equal(Actor.state.values.OUTPUT.billing, 'free sample');
+    assert.deepEqual(warnings, []);
+    assert.equal(Actor.state.failed, null);
 });
 
-test('per-result mode refuses to run when the Actor is not pay-per-event', async () => {
-    const Actor = fakeActor({ input: { q: ['coffee'] }, atHome: true, isPayPerEvent: false, prices: { 'search-note': 0.003 } });
-    const createClient = fakeClientFactory({});
-    await runActor(def, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient });
-    assert.match(Actor.state.exit, /Per-result billing is not switched on/);
-    assert.equal(createClient.calls.length, 0);
+test('a free sample that ends below the limit says nothing about limits', async () => {
+    const Actor = fakeActor({ input: { q: ['coffee'] }, atHome: true, isPayPerEvent: false });
+    const createClient = fakeClientFactory({ '/v1/demo/search': [{ items: items(5, 'a') }] });
+    await runActor(def, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY }, createClient });
+    assert.equal(Actor.state.pushed.length, 5);
+    assert.equal(Actor.state.exit, 'Done: 5 results.');
+});
+
+test('a missing event price also makes a run on our key a free sample, and tells us', async () => {
+    const Actor = fakeActor({ input: { q: ['coffee'] }, atHome: true, prices: {} });
+    const { warnings, log } = collect();
+    const createClient = fakeClientFactory({ '/v1/demo/search': [{ items: items(5, 'a') }] });
+    await runActor(def, { Actor, log, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient });
+    assert.equal(Actor.state.pushed.length, 5);
+    assert.deepEqual(Actor.state.charged, {});
+    assert.equal(Actor.state.values.OUTPUT.billing, 'free sample');
+    assert.match(warnings.join('\n'), /Pay-per-event pricing is missing for: search-note/);
+});
+
+test('free sample: once its budget is spent, runs end cleanly and point to an own key', async () => {
+    for (const code of ['key_budget_exceeded', 'insufficient_balance']) {
+        const Actor = fakeActor({ input: { q: ['a'] }, atHome: true, isPayPerEvent: false });
+        const createClient = fakeClientFactory(() => new OkdataError('spent', { code, status: 402, fatal: true }));
+        await runActor(def, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY }, createClient });
+        assert.equal(Actor.state.failed, null, code);
+        assert.match(Actor.state.exit, /free samples are used up/i, code);
+        assert.match(Actor.state.exit, /your own okdata API key/, code);
+        assert.doesNotMatch(Actor.state.exit, /budget|balance/i, code);
+    }
+});
+
+test('free sample: any other service error fails the run without its cause', async () => {
+    const Actor = fakeActor({ input: { q: ['a'] }, atHome: true, isPayPerEvent: false });
+    const createClient = fakeClientFactory(() => new OkdataError('nope', { code: 'unauthorized', status: 401, fatal: true }));
+    await runActor(def, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY }, createClient });
+    assert.match(Actor.state.failed, /service is unavailable/);
+    assert.doesNotMatch(Actor.state.failed, /unauthorized|refused/i);
 });
 
 test('per-result mode charges one event per row for paying users', async () => {

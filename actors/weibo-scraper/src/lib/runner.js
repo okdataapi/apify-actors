@@ -15,6 +15,10 @@ const STATUS_EVERY_MS = 5000;
 const DATASET_ITEM_EVENT = 'apify-default-dataset-item';
 
 export const siteUrl = (def) => `https://okdata.online/?src=apify-${def.name}`;
+export const TRIAL_CREDIT = 'new okdata accounts get $0.20 of trial credit';
+/** Errors that mean the free samples on our key are spent for now (its daily or monthly cap, or the balance). */
+const FREE_SAMPLES_SPENT = new Set(['key_budget_exceeded', 'insufficient_balance']);
+const BILLING_LABEL = { 'your-key': 'your okdata key', 'per-result': 'per result on Apify', 'free-sample': 'free sample' };
 
 /**
  * Turn a pasted link into the ID an endpoint needs, with one cheap okdata lookup.
@@ -65,7 +69,19 @@ export function plannedSections(def, input) {
 
 export function noKeyMessage(def) {
     return 'No okdata API key, so nothing was fetched. Paste your okdata API key into the "okdata API key (optional)" field '
-        + `(get one at ${siteUrl(def)} ; a new key comes with $0.20 of trial credit) and run again.`;
+        + `(get one at ${siteUrl(def)} ; ${TRIAL_CREDIT}) and run again.`;
+}
+
+/** A run on our key without per-event prices is a free sample; this says it stopped at the sample's limit. */
+export function freeSampleNote(def) {
+    return `This was a free sample, which stops at ${FREE_PLAN_MAX_RESULTS} results (fewer for details and transcripts). `
+        + 'This limit is set by the developer of this Actor, not by Apify. '
+        + `To get everything you asked for, use your own okdata API key (${siteUrl(def)} ; ${TRIAL_CREDIT}).`;
+}
+
+export function freeSampleSpentMessage(def) {
+    return 'The free samples are used up for now, so nothing more was fetched. '
+        + `Use your own okdata API key (${siteUrl(def)} ; ${TRIAL_CREDIT}), or try again later.`;
 }
 
 export function freePlanNote() {
@@ -100,15 +116,18 @@ function chooseMode(input, env) {
     return { mode: null, apiKey: null };
 }
 
-/** Per-result billing only runs when every event this run may charge has a price. */
+/** Per-result billing, when the Actor is priced per event and every event this run may charge has a price.
+ *  Otherwise null, and a run on our key is a free sample. */
 function setUpCharging(Actor, work, warn) {
     const manager = Actor.getChargingManager();
     const pricing = manager.getPricingInfo();
+    // No per-event prices at all is the expected setup until the Actor is monetized: nothing to warn about.
+    if (!pricing.isPayPerEvent) return null;
     const atHome = Actor.isAtHome();
     const events = new Set(work.flatMap(({ section }) => section.events ?? [section.event]));
     const missing = atHome ? [...events].filter((name) => !(pricing.perEventPrices?.[name] > 0)) : [];
-    if (!pricing.isPayPerEvent || missing.length) {
-        warn(`Pay-per-event pricing is missing for: ${missing.join(', ') || 'the whole Actor'}.`);
+    if (missing.length) {
+        warn(`Pay-per-event pricing is missing for: ${missing.join(', ')}.`);
         return null;
     }
     if (atHome && pricing.perEventPrices?.[DATASET_ITEM_EVENT] > 0) {
@@ -148,17 +167,10 @@ export async function runActor(def, { Actor, log = console, env = process.env, c
         return;
     }
 
-    let charging = null;
-    if (mode === 'per-result') {
-        charging = setUpCharging(Actor, work, warn);
-        if (!charging) {
-            await Actor.exit('Per-result billing is not switched on for this Actor yet. '
-                + `Use your own okdata API key instead (${siteUrl(def)} ; a new key comes with $0.20 of trial credit).`, { exitCode: 0 });
-            return;
-        }
-    }
-
-    const isFreePlan = mode === 'per-result' && env.APIFY_USER_IS_PAYING !== '1';
+    const charging = mode === 'per-result' ? setUpCharging(Actor, work, warn) : null;
+    // Without per-event prices, a run on our key is a free sample: the free-plan limits apply to every user.
+    const billing = mode === 'per-result' && !charging ? 'free-sample' : mode;
+    const isFreePlan = billing === 'free-sample' || (billing === 'per-result' && env.APIFY_USER_IS_PAYING !== '1');
     const client = createClient({ apiKey, userAgent: `okdata-apify/${def.name}` });
     const run = new Run({ def, Actor, input, client, charging, isFreePlan, warn });
 
@@ -173,7 +185,7 @@ export async function runActor(def, { Actor, log = console, env = process.env, c
         }
         fatal = err instanceof OkdataError ? err : new OkdataError('Unexpected error', { code: 'internal', fatal: true });
     }
-    await run.finish(mode, fatal, log);
+    await run.finish(billing, fatal, log);
 }
 
 class Run {
@@ -357,13 +369,14 @@ class Run {
 
     async finish(mode, fatal, log) {
         const { Actor, def } = this;
+        const samplesSpent = Boolean(fatal) && mode === 'free-sample' && FREE_SAMPLES_SPENT.has(fatal.code);
         const summary = {
             actor: def.name,
-            billing: mode === 'your-key' ? 'your okdata key' : 'per result on Apify',
+            billing: BILLING_LABEL[mode],
             results: this.results,
             resultsBySection: this.bySection,
             okdataSpendUsd: mode === 'your-key' ? this.client.stats.spentUsd : undefined,
-            stoppedBecause: fatal ? (fatal.code === 'internal' ? 'error' : 'service') : this.stopped,
+            stoppedBecause: fatal ? (samplesSpent ? 'free-samples-used-up' : fatal.code === 'internal' ? 'error' : 'service') : this.stopped,
             freePlanLimit: this.isFreePlan ? { results: FREE_PLAN_MAX_RESULTS, lookups: FREE_PLAN_MAX_CALLS } : undefined,
             failedEntries: this.failed,
             finishedAt: new Date().toISOString(),
@@ -374,9 +387,14 @@ class Run {
         if (mode === 'your-key') parts.push(`Billed to your okdata key: ${usd(this.client.stats.spentUsd)}.`);
         if (this.failed.length) parts.push(`${plural(this.failed.length, 'entry', 'entries')} returned nothing; see the log and the OUTPUT record.`);
         if (this.stopped === 'max-charge') parts.push('Stopped at the maximum cost per run you set.');
-        if (this.stopped === 'free-plan') parts.push(freePlanNote());
+        if (this.stopped === 'free-plan') parts.push(mode === 'free-sample' ? freeSampleNote(def) : freePlanNote());
         if (this.stopped === 'no-results') parts.push('Stopped early: the last inputs returned nothing. Check them (failedEntries in the OUTPUT record) and run again.');
 
+        if (samplesSpent) {
+            // Our key is spent for now, not the user's doing: the run ends cleanly with what it got.
+            await Actor.exit(`${this.results ? `${parts[0]} ` : ''}${freeSampleSpentMessage(def)}`, { exitCode: 0 });
+            return;
+        }
         if (fatal) {
             const reason = fatal.code === 'internal'
                 ? 'The run stopped on an unexpected error. Results already saved are kept; please try again, and tell us if it happens again.'

@@ -8,16 +8,11 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 
 微博热搜、关键词搜索和评论数据，可以用 okdata 社媒数据 API 的这个微博 Actor 拿，不用登录微博，不用 Cookie。热搜榜（热搜、文娱、生活、社会）每条带排名、话题、热度和链接；关键词搜索和用户主页返回微博正文、转发数、评论数、点赞数、图片和话题；填微博链接拿评论，带点赞数、回复数和 IP 属地。哪条输入没拿到数据，运行结束后会列在 OUTPUT 记录里，附原因。
 
-按条计费，每条的价格（美元）：
-
-- 关键词搜到的微博：$0.001
-- 热搜榜上的一条：$0.001
-- 用户主页的微博：$0.001
-- 评论：$0.001
+不填 key 也能免费试用：每次运行最多返回 20 条。
 
 怎么用：在 Input 里填关键词、链接或 ID（一行一个），设好每项要几条，点 Start。结果在 Output 里，可以下载 JSON、CSV 或 Excel，也可以用 Apify API 取；用 Apify 的 Schedules 可以每天或每小时定时跑。
 
-已经有 okdata API key 的话，填进 **okdata API key (optional)**，这次运行就按 okdata 的按次价格从 okdata 余额扣费，不再按条计费，也没有 Apify 免费版的条数上限。新注册的 key 带 $0.20 试用额度：[okdata.online](https://okdata.online/?src=apify-weibo-scraper)。
+要拿全部数据，把 okdata API key 填进 **okdata API key (optional)**：这次运行按 okdata 的按次价格从 okdata 余额扣费，没有条数上限。新账户第一次登录送 $0.20 试用额度：[okdata.online](https://okdata.online/?src=apify-weibo-scraper)。
 
 ## What you can do with it
 
@@ -28,12 +23,12 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 
 ## What you get
 
-| You give | You get | Event |
-| --- | --- | --- |
-| Search keywords | Posts: text, reposts, comments, likes, pictures, topics, author, time | `search-post` |
-| Hot search boards | Board entries: rank, topic, heat, link | `hot-search-entry` |
-| User links or IDs | The user's posts and reposts, newest first | `user-post` |
-| Post links or IDs for comments | Comments: text, likes, reply count, IP region, time | `post-comment` |
+| You give | You get |
+| --- | --- |
+| Search keywords | Posts: text, reposts, comments, likes, pictures, topics, author, time |
+| Hot search boards | Board entries: rank, topic, heat, link |
+| User links or IDs | The user's posts and reposts, newest first |
+| Post links or IDs for comments | Comments: text, likes, reply count, IP region, time |
 
 ## Sample result
 
@@ -128,27 +123,11 @@ Example input:
 
 ## Pricing
 
-This Actor is priced per result (pay per event): each row in the dataset is one event, at the price of its type below. You do not pay for Apify compute on top.
-
-| Event | What it is | Price (USD) |
-| --- | --- | --- |
-| Actor start | Charged once when a run starts (per GB of memory). | $0.00005 |
-| `search-post` | One post returned for one of your search keywords. | $0.001 |
-| `hot-search-entry` | One entry of a hot search board, with rank and heat. | $0.001 |
-| `user-post` | One post from the users you gave. | $0.001 |
-| `post-comment` | One comment on a post you gave. | $0.001 |
-
-Example: 20 posts and the 50-entry hot search list: 20 × $0.001 + 50 × $0.001 = $0.07.
-
-To cap the cost of a run, set **Maximum cost per run** in the run options; the run stops when it reaches it.
-
-### Apify free plan
-
-On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. To lift it, upgrade to any paid Apify plan or use your own okdata API key.
+Free to try. Without an okdata API key, each run is a free sample of at most 20 results. This limit is set by the developer of this Actor, not by Apify. Apify bills only the platform usage of the run, as for any Actor priced by usage.
 
 ### Use your own okdata API key
 
-Paste an okdata API key into **okdata API key (optional)** and the run is billed to your okdata balance at okdata's per-call prices instead of per result on Apify, with no free-plan limit. One okdata key also works for 60+ other platforms through its API and MCP server. A new key comes with $0.20 of trial credit: [get a key at okdata.online](https://okdata.online/?src=apify-weibo-scraper).
+Paste an okdata API key into **okdata API key (optional)** to get everything you ask for: the run is billed to your okdata balance at okdata's per-call prices, with no result limit. One okdata key also works for 60+ other platforms through its API and MCP server; new okdata accounts get $0.20 of trial credit: [get a key at okdata.online](https://okdata.online/?src=apify-weibo-scraper).
 
 ## Input
 
@@ -162,7 +141,7 @@ Paste an okdata API key into **okdata API key (optional)** and the run is billed
 | `maxPostsPerUser` | Max posts per user | Posts come in pages of about 20; the last page is kept whole. Default: `20`. |
 | `commentPostUrls` | Post links or IDs for comments | Post links (weibo.com/<user>/…, m.weibo.cn/detail/… or m.weibo.cn/status/…) or post IDs (digits), one per line. Returns the comments, hottest first. |
 | `maxCommentsPerPost` | Max comments per post | Comments come in pages of about 20; the last page is kept whole. Default: `20`. |
-| `okdataApiKey` | okdata API key (optional) | Your own okdata API key (secret). Bills the run to your okdata balance instead of per result on Apify. |
+| `okdataApiKey` | okdata API key (optional) | Your own okdata API key (secret). Lifts the free-sample limit; the run is billed to your okdata balance. |
 
 ## Output
 
@@ -217,7 +196,7 @@ It is fetched live when the run starts. Every row carries `fetched_at`.
 
 **What happens when an input returns nothing?**
 
-The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason. When priced per result, a run stops early if many inputs in a row return nothing (a list of dead links, for example); check those inputs and run again.
+The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason.
 
 **Can I run it on a schedule or send the results somewhere?**
 
@@ -230,22 +209,9 @@ Public posts, comments and counts as the platform shows them. It does not return
 ## More okdata Actors
 
 - [Xiaohongshu (RedNote) 小红书 Scraper – Notes, Comments, No Login](https://apify.com/okdata/xiaohongshu-scraper)
-- [Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login](https://apify.com/okdata/douyin-scraper)
-- [WeChat Official Account 公众号 Scraper – Articles, Reads](https://apify.com/okdata/wechat-official-account-articles)
 - [China Social Media Scraper – Douyin, RedNote, Weibo, WeChat](https://apify.com/okdata/china-social-media-scraper)
 - [WeChat Channels 视频号 Scraper – Videos, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
-- [Kuaishou 快手 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/kuaishou-scraper)
 - [Bilibili B站 Scraper – Videos, Uploaders, Comments, No Login](https://apify.com/okdata/bilibili-scraper)
-- [Video to Text – Douyin, Xiaohongshu, Kuaishou & Bilibili](https://apify.com/okdata/video-to-text)
-- [Zhihu 知乎 Scraper – Answers, Articles, Questions, No Login](https://apify.com/okdata/zhihu-scraper)
-- [Xiaohongshu (RedNote) 小红书 Comments Scraper – No Login](https://apify.com/okdata/xiaohongshu-comments)
-- [Douyin 抖音 Comments Scraper – No Login](https://apify.com/okdata/douyin-comments)
-- [Bilibili B站 Comments Scraper – No Login](https://apify.com/okdata/bilibili-comments)
-- [Instagram Comments Scraper – Posts & Reels, No Login](https://apify.com/okdata/instagram-comments)
-- [WeChat Article 公众号 Comments Scraper – No Login](https://apify.com/okdata/wechat-article-comments)
-- [TikTok Trending Hashtags Scraper – By Country & Industry](https://apify.com/okdata/tiktok-trending-hashtags)
-- [X (Twitter) Trends Scraper – Worldwide & by Country](https://apify.com/okdata/x-twitter-trends)
-- [Douyin 抖音 Hot Search 热搜榜 Scraper – Trending Topics](https://apify.com/okdata/douyin-hot-search)
 
 ---
 

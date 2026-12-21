@@ -8,19 +8,11 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 
 想让 AI agent 拿到国内社媒的实时数据，可以用 okdata 社媒数据 API 的这个多平台 Actor：一个关键词同时搜抖音、小红书、微博、B站、快手、微信和知乎，运行时现查，每个平台返回同一套字段（标题、正文、点赞、评论、作者、发布时间）。AI agent 可以通过 Apify 的 MCP 服务器（https://mcp.apify.com）把它当工具调用；okdata 自己也有 API 和 MCP 服务器，一个 key 能查的平台更多。
 
-按条计费，每条的价格（美元）：
-
-- 抖音视频：$0.0045
-- 小红书笔记：$0.0045
-- 微博：$0.001
-- B站视频：$0.001
-- 快手视频：$0.003
-- 微信文章或视频号作品：$0.002
-- 知乎回答或文章：$0.001
+不填 key 也能免费试用：每次运行最多返回 20 条。
 
 怎么用：在 Input 里填关键词、链接或 ID（一行一个），设好每项要几条，点 Start。结果在 Output 里，可以下载 JSON、CSV 或 Excel，也可以用 Apify API 取；用 Apify 的 Schedules 可以每天或每小时定时跑。
 
-已经有 okdata API key 的话，填进 **okdata API key (optional)**，这次运行就按 okdata 的按次价格从 okdata 余额扣费，不再按条计费，也没有 Apify 免费版的条数上限。新注册的 key 带 $0.20 试用额度：[okdata.online](https://okdata.online/?src=apify-china-social-media-scraper)。
+要拿全部数据，把 okdata API key 填进 **okdata API key (optional)**：这次运行按 okdata 的按次价格从 okdata 余额扣费，没有条数上限。新账户第一次登录送 $0.20 试用额度：[okdata.online](https://okdata.online/?src=apify-china-social-media-scraper)。
 
 ## What you can do with it
 
@@ -31,15 +23,15 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 
 ## What you get
 
-| You give | You get | Event |
-| --- | --- | --- |
-| Search keywords | Douyin videos | `douyin-video` |
-| Search keywords | Xiaohongshu notes | `xiaohongshu-note` |
-| Search keywords | Weibo posts | `weibo-post` |
-| Search keywords | Bilibili videos | `bilibili-video` |
-| Search keywords | Kuaishou videos | `kuaishou-video` |
-| Search keywords | WeChat articles and Channels videos | `wechat-result` |
-| Search keywords | Zhihu answers and articles | `zhihu-post` |
+| You give | You get |
+| --- | --- |
+| Search keywords | Douyin videos |
+| Search keywords | Xiaohongshu notes |
+| Search keywords | Weibo posts |
+| Search keywords | Bilibili videos |
+| Search keywords | Kuaishou videos |
+| Search keywords | WeChat articles and Channels videos |
+| Search keywords | Zhihu answers and articles |
 
 ## Sample result
 
@@ -141,30 +133,11 @@ Example input:
 
 ## Pricing
 
-This Actor is priced per result (pay per event): each row in the dataset is one event, at the price of its type below. You do not pay for Apify compute on top.
-
-| Event | What it is | Price (USD) |
-| --- | --- | --- |
-| Actor start | Charged once when a run starts (per GB of memory). | $0.00005 |
-| `douyin-video` | One Douyin video found for a keyword. | $0.0045 |
-| `xiaohongshu-note` | One Xiaohongshu (RedNote) note found for a keyword. | $0.0045 |
-| `weibo-post` | One Weibo post found for a keyword. | $0.001 |
-| `bilibili-video` | One Bilibili video found for a keyword. | $0.001 |
-| `kuaishou-video` | One Kuaishou video found for a keyword. | $0.003 |
-| `wechat-result` | One WeChat article or Channels video found for a keyword. | $0.002 |
-| `zhihu-post` | One Zhihu answer or article found for a keyword. | $0.001 |
-
-Example: one keyword, about 20 results on each of Douyin, Xiaohongshu, Weibo and Bilibili: 21 × $0.0045 + 20 × $0.0045 + 20 × $0.001 + 20 × $0.001 = $0.22.
-
-To cap the cost of a run, set **Maximum cost per run** in the run options; the run stops when it reaches it.
-
-### Apify free plan
-
-On the Apify free plan, a run returns at most 20 results. This limit is set by the developer of this Actor, not by Apify. To lift it, upgrade to any paid Apify plan or use your own okdata API key.
+Free to try. Without an okdata API key, each run is a free sample of at most 20 results. This limit is set by the developer of this Actor, not by Apify. Apify bills only the platform usage of the run, as for any Actor priced by usage.
 
 ### Use your own okdata API key
 
-Paste an okdata API key into **okdata API key (optional)** and the run is billed to your okdata balance at okdata's per-call prices instead of per result on Apify, with no free-plan limit. One okdata key also works for 60+ other platforms through its API and MCP server. A new key comes with $0.20 of trial credit: [get a key at okdata.online](https://okdata.online/?src=apify-china-social-media-scraper).
+Paste an okdata API key into **okdata API key (optional)** to get everything you ask for: the run is billed to your okdata balance at okdata's per-call prices, with no result limit. One okdata key also works for 60+ other platforms through its API and MCP server; new okdata accounts get $0.20 of trial credit: [get a key at okdata.online](https://okdata.online/?src=apify-china-social-media-scraper).
 
 ## Input
 
@@ -174,7 +147,7 @@ Paste an okdata API key into **okdata API key (optional)** and the run is billed
 | `platforms` | Platforms | Where to search. Leave all selected to search everywhere. Default: `["douyin","xiaohongshu","weibo","bilibili","kuaishou","wechat","zhihu"]`. |
 | `sort` | Sort | Most relevant (or hottest, on Weibo) first, or newest first, on every platform. Options: `relevance` (Most relevant), `latest` (Newest first). Default: `"relevance"`. |
 | `maxResultsPerPlatform` | Max results per keyword and platform | At least 20. Results come in pages (7 to 20 depending on the platform) and the last page is kept whole, so a platform can return a few more than this number. Default: `20`. |
-| `okdataApiKey` | okdata API key (optional) | Your own okdata API key (secret). Bills the run to your okdata balance instead of per result on Apify. |
+| `okdataApiKey` | okdata API key (optional) | Your own okdata API key (secret). Lifts the free-sample limit; the run is billed to your okdata balance. |
 
 ## Output
 
@@ -227,7 +200,7 @@ It is fetched live when the run starts. Every row carries `fetched_at`.
 
 **What happens when an input returns nothing?**
 
-The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason. When priced per result, a run stops early if many inputs in a row return nothing (a list of dead links, for example); check those inputs and run again.
+The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason.
 
 **Can I run it on a schedule or send the results somewhere?**
 
@@ -240,22 +213,9 @@ Public posts, comments and counts as the platform shows them. It does not return
 ## More okdata Actors
 
 - [Xiaohongshu (RedNote) 小红书 Scraper – Notes, Comments, No Login](https://apify.com/okdata/xiaohongshu-scraper)
-- [Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login](https://apify.com/okdata/douyin-scraper)
-- [WeChat Official Account 公众号 Scraper – Articles, Reads](https://apify.com/okdata/wechat-official-account-articles)
 - [WeChat Channels 视频号 Scraper – Videos, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
-- [Kuaishou 快手 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdata/kuaishou-scraper)
 - [Bilibili B站 Scraper – Videos, Uploaders, Comments, No Login](https://apify.com/okdata/bilibili-scraper)
 - [Weibo 微博 Scraper – Posts, Hot Search 热搜, Comments, No Login](https://apify.com/okdata/weibo-scraper)
-- [Video to Text – Douyin, Xiaohongshu, Kuaishou & Bilibili](https://apify.com/okdata/video-to-text)
-- [Zhihu 知乎 Scraper – Answers, Articles, Questions, No Login](https://apify.com/okdata/zhihu-scraper)
-- [Xiaohongshu (RedNote) 小红书 Comments Scraper – No Login](https://apify.com/okdata/xiaohongshu-comments)
-- [Douyin 抖音 Comments Scraper – No Login](https://apify.com/okdata/douyin-comments)
-- [Bilibili B站 Comments Scraper – No Login](https://apify.com/okdata/bilibili-comments)
-- [Instagram Comments Scraper – Posts & Reels, No Login](https://apify.com/okdata/instagram-comments)
-- [WeChat Article 公众号 Comments Scraper – No Login](https://apify.com/okdata/wechat-article-comments)
-- [TikTok Trending Hashtags Scraper – By Country & Industry](https://apify.com/okdata/tiktok-trending-hashtags)
-- [X (Twitter) Trends Scraper – Worldwide & by Country](https://apify.com/okdata/x-twitter-trends)
-- [Douyin 抖音 Hot Search 热搜榜 Scraper – Trending Topics](https://apify.com/okdata/douyin-hot-search)
 
 ---
 

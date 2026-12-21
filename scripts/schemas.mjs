@@ -1,5 +1,14 @@
 // Generates .actor/actor.json, input, dataset and output schemas from an Actor definition.
-import { FREE_PLAN_MAX_CALLS, FREE_PLAN_MAX_RESULTS, siteUrl } from '../shared/runner.js';
+import { FREE_PLAN_MAX_CALLS, FREE_PLAN_MAX_RESULTS, siteUrl, TRIAL_CREDIT } from '../shared/runner.js';
+
+/** Whether the Actors are priced per result on Apify. That needs per-event prices, which need Apify monetization
+ *  (an owner step). Until then a run without the user's own key is a free sample on our capped key: shared/runner.js
+ *  decides at run time from the Actor's pricing, and this makes the README and the input form say the same.
+ *  Flip it once the prices are set, then rebuild and push. */
+export const PER_RESULT_PRICING = false;
+
+/** The Actors listed in the Apify Store; the others stay private, so READMEs link only these. */
+export const PUBLIC_ACTORS = ['xiaohongshu-scraper', 'bilibili-scraper', 'weibo-scraper', 'wechat-channels-scraper', 'china-social-media-scraper'];
 
 const nullable = (type, description) => ({ type: [type, 'null'], description });
 
@@ -138,12 +147,29 @@ export function outputSchema(def) {
     };
 }
 
+/** What a run without the user's own key returns while there is no per-result pricing. */
+export function freeSampleSentence(def) {
+    const single = def.readme.singleNoun ? ` (at most ${FREE_PLAN_MAX_CALLS} ${def.readme.singleNoun})` : '';
+    return `Without an okdata API key, each run is a free sample of at most ${FREE_PLAN_MAX_RESULTS} results${single}.`;
+}
+
 export function freePlanSentence(def) {
     const single = def.readme.singleNoun ? ` (at most ${FREE_PLAN_MAX_CALLS} ${def.readme.singleNoun})` : '';
     return `On the Apify free plan, a run returns at most ${FREE_PLAN_MAX_RESULTS} results${single}. This limit is set by the developer of this Actor, not by Apify.`;
 }
 
-export function inputSchema(def) {
+export function inputSchema(def, { perResult = PER_RESULT_PRICING } = {}) {
+    const keyField = perResult
+        ? {
+            description: 'Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata\'s per-call prices, '
+                + `with no per-result charge on Apify and no free-plan limit; ${TRIAL_CREDIT}: ${siteUrl(def)}`,
+            sectionDescription: 'Bill the run to your okdata balance instead of per result on Apify.',
+        }
+        : {
+            description: `Leave empty for a free sample (at most ${FREE_PLAN_MAX_RESULTS} results per run). For more, paste your own okdata API key (okd_…): `
+                + `the run is then billed to your okdata balance at okdata's per-call prices, with no result limit; ${TRIAL_CREDIT}: ${siteUrl(def)}`,
+            sectionDescription: 'For more than the free sample: bill the run to your okdata balance.',
+        };
     const properties = {
         ...def.input,
         okdataApiKey: {
@@ -151,16 +177,17 @@ export function inputSchema(def) {
             type: 'string',
             editor: 'textfield',
             isSecret: true,
-            description: 'Leave empty to pay per result on Apify. Or paste your own okdata API key (okd_…): the run is then billed to your okdata balance at okdata\'s per-call prices, '
-                + `with no per-result charge on Apify and no free-plan limit. A new key comes with $0.20 of trial credit: ${siteUrl(def)}`,
+            description: keyField.description,
             sectionCaption: 'Use your own okdata API key (optional)',
-            sectionDescription: 'Bill the run to your okdata balance instead of per result on Apify.',
+            sectionDescription: keyField.sectionDescription,
         },
     };
     return {
         title: `${def.platformName} input`,
-        description: 'Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). '
-            + `${freePlanSentence(def)} Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.`,
+        description: perResult
+            ? 'Fill in one or more sections and click Start. Billing is per result on Apify (see the Pricing tab), or on your own okdata API key (last section). '
+                + `${freePlanSentence(def)} Upgrade to any paid Apify plan, or use your own okdata API key, to lift it.`
+            : `Fill in one or more sections and click Start. ${freeSampleSentence(def)} Paste your own okdata API key (last section) to get everything you ask for.`,
         type: 'object',
         schemaVersion: 1,
         properties,

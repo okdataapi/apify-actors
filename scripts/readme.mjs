@@ -1,6 +1,6 @@
 // Generates each Actor's README.md (the Apify Store page) from its definition and a real sample.
-import { siteUrl } from '../shared/runner.js';
-import { freePlanSentence, VIEWS } from './schemas.mjs';
+import { FREE_PLAN_MAX_CALLS, FREE_PLAN_MAX_RESULTS, siteUrl, TRIAL_CREDIT } from '../shared/runner.js';
+import { freePlanSentence, freeSampleSentence, PER_RESULT_PRICING, PUBLIC_ACTORS, VIEWS } from './schemas.mjs';
 
 const price = (usd) => `$${String(usd)}`;
 
@@ -30,10 +30,11 @@ const FIELD_NOTES = {
     ],
 };
 
-const COMMON_FAQ = [
+const commonFaq = (perResult) => [
     ['Do I need an account, cookies or a proxy?', 'No. You do not log in to the platform and you do not need cookies or proxies. Paste keywords, links or IDs and click Start.'],
     ['How fresh is the data?', 'It is fetched live when the run starts. Every row carries `fetched_at`.'],
-    ['What happens when an input returns nothing?', 'The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason. When priced per result, a run stops early if many inputs in a row return nothing (a list of dead links, for example); check those inputs and run again.'],
+    ['What happens when an input returns nothing?', 'The run carries on with the next input, and the `OUTPUT` record of the run lists the inputs that returned nothing, with the reason.'
+        + (perResult ? ' When priced per result, a run stops early if many inputs in a row return nothing (a list of dead links, for example); check those inputs and run again.' : '')],
     ['Can I run it on a schedule or send the results somewhere?', 'Yes. Use Apify Schedules to run it daily or hourly, and integrations or webhooks to send results to Google Sheets, Slack, Make, Zapier, n8n or your own API.'],
     ['What data does it return?', 'Public posts, comments and counts as the platform shows them. It does not return private messages, contact details or follower lists. Use the data in line with the platform\'s terms and the laws that apply to you.'],
 ];
@@ -42,13 +43,15 @@ function table(header, rows) {
     return [`| ${header.join(' | ')} |`, `| ${header.map(() => '---').join(' | ')} |`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
 }
 
-function inputTable(def) {
+function inputTable(def, perResult) {
     const rows = Object.entries(def.input).map(([key, p]) => {
         const extra = p.enum ? ` Options: ${p.enum.map((v, i) => `\`${v}\`${p.enumTitles ? ` (${p.enumTitles[i]})` : ''}`).join(', ')}.` : '';
         const dflt = p.default !== undefined ? ` Default: \`${JSON.stringify(p.default)}\`.` : '';
         return [`\`${key}\``, p.title, `${p.description}${extra}${dflt}`.replace(/\|/g, '\\|')];
     });
-    rows.push(['`okdataApiKey`', 'okdata API key (optional)', 'Your own okdata API key (secret). Bills the run to your okdata balance instead of per result on Apify.']);
+    rows.push(['`okdataApiKey`', 'okdata API key (optional)', perResult
+        ? 'Your own okdata API key (secret). Bills the run to your okdata balance instead of per result on Apify.'
+        : 'Your own okdata API key (secret). Lifts the free-sample limit; the run is billed to your okdata balance.']);
     return table(['Field', 'Name', 'What it does'], rows);
 }
 
@@ -58,14 +61,14 @@ function eventsTable(def) {
     return table(['Event', 'What it is', 'Price (USD)'], rows);
 }
 
-function getTable(def) {
+function getTable(def, perResult) {
     const rows = def.sections.map((s) => {
         const prop = def.input[s.field];
         const what = def.readme.returns?.[s.key] ?? '';
         const events = (s.events ?? [s.event]).map((e) => `\`${e}\``).join(', ');
-        return [prop?.title ?? s.title, what, events];
+        return perResult ? [prop?.title ?? s.title, what, events] : [prop?.title ?? s.title, what];
     });
-    return table(['You give', 'You get', 'Event'], rows);
+    return table(perResult ? ['You give', 'You get', 'Event'] : ['You give', 'You get'], rows);
 }
 
 function outputFields(def) {
@@ -79,14 +82,15 @@ function outputFields(def) {
 }
 
 function relatedList(def, allDefs) {
-    return allDefs.filter((d) => d.name !== def.name).map((d) => `- [${d.title}](https://apify.com/okdata/${d.name})`).join('\n');
+    return allDefs.filter((d) => d.name !== def.name && PUBLIC_ACTORS.includes(d.name)).map((d) => `- [${d.title}](https://apify.com/okdata/${d.name})`).join('\n');
 }
 
-// Optional Chinese section (readme.zh): an intro written for the Actor, then the price of every
-// event under a Chinese name, so Chinese questions find the page and read the prices in place.
+// Optional Chinese section (readme.zh): an intro written for the Actor, then what a run costs: the free
+// sample, or (with per-result pricing) the price of every event under a Chinese name, so Chinese questions
+// find the page and read the terms in place.
 const ZH_HOW_TO = '怎么用：在 Input 里填关键词、链接或 ID（一行一个），设好每项要几条，点 Start。结果在 Output 里，可以下载 JSON、CSV 或 Excel，也可以用 Apify API 取；用 Apify 的 Schedules 可以每天或每小时定时跑。';
 
-function zhSection(def) {
+function zhSection(def, perResult) {
     const zh = def.readme.zh;
     if (!zh) return [];
     const names = Object.keys(def.events);
@@ -95,17 +99,49 @@ function zhSection(def) {
     if (missing.length || unknown.length) {
         throw new Error(`${def.name}: readme.zh.events must name every event (missing: ${missing.join(', ') || 'none'}; unknown: ${unknown.join(', ') || 'none'})`);
     }
+    if (!perResult) {
+        const single = def.readme.singleNoun ? `（按链接或 ID 取详情、全文或字幕的，最多 ${FREE_PLAN_MAX_CALLS} 条）` : '';
+        return [
+            '## 中文说明',
+            zh.intro,
+            `不填 key 也能免费试用：每次运行最多返回 ${FREE_PLAN_MAX_RESULTS} 条${single}。`,
+            ZH_HOW_TO,
+            `要拿全部数据，把 okdata API key 填进 **okdata API key (optional)**：这次运行按 okdata 的按次价格从 okdata 余额扣费，没有条数上限。新账户第一次登录送 $0.20 试用额度：[okdata.online](${siteUrl(def)})。`,
+        ];
+    }
     return [
         '## 中文说明',
         zh.intro,
         '按条计费，每条的价格（美元）：',
         names.map((n) => `- ${zh.events[n]}：${price(def.events[n].priceUsd)}`).join('\n'),
         ZH_HOW_TO,
-        `已经有 okdata API key 的话，填进 **okdata API key (optional)**，这次运行就按 okdata 的按次价格从 okdata 余额扣费，不再按条计费，也没有 Apify 免费版的条数上限。新注册的 key 带 $0.20 试用额度：[okdata.online](${siteUrl(def)})。`,
+        `已经有 okdata API key 的话，填进 **okdata API key (optional)**，这次运行就按 okdata 的按次价格从 okdata 余额扣费，不再按条计费，也没有 Apify 免费版的条数上限。新账户第一次登录送 $0.20 试用额度：[okdata.online](${siteUrl(def)})。`,
     ];
 }
 
-export function buildReadme(def, sample, allDefs) {
+function pricingSection(def, perResult) {
+    if (!perResult) {
+        return [
+            '## Pricing',
+            `Free to try. ${freeSampleSentence(def)} This limit is set by the developer of this Actor, not by Apify. Apify bills only the platform usage of the run, as for any Actor priced by usage.`,
+            '### Use your own okdata API key',
+            `Paste an okdata API key into **okdata API key (optional)** to get everything you ask for: the run is billed to your okdata balance at okdata's per-call prices, with no result limit. One okdata key also works for 60+ other platforms through its API and MCP server; ${TRIAL_CREDIT}: [get a key at okdata.online](${siteUrl(def)}).`,
+        ];
+    }
+    return [
+        '## Pricing',
+        'This Actor is priced per result (pay per event): each row in the dataset is one event, at the price of its type below. You do not pay for Apify compute on top.',
+        eventsTable(def),
+        def.readme.costExample ? `Example: ${def.readme.costExample}` : '',
+        'To cap the cost of a run, set **Maximum cost per run** in the run options; the run stops when it reaches it.',
+        '### Apify free plan',
+        `${freePlanSentence(def)} To lift it, upgrade to any paid Apify plan or use your own okdata API key.`,
+        '### Use your own okdata API key',
+        `Paste an okdata API key into **okdata API key (optional)** and the run is billed to your okdata balance at okdata's per-call prices instead of per result on Apify, with no free-plan limit. One okdata key also works for 60+ other platforms through its API and MCP server; ${TRIAL_CREDIT}: [get a key at okdata.online](${siteUrl(def)}).`,
+    ];
+}
+
+export function buildReadme(def, sample, allDefs, { perResult = PER_RESULT_PRICING } = {}) {
     const r = def.readme;
     const exampleInput = JSON.stringify(r.exampleInput, null, 2);
     const firstView = VIEWS[def.views[0]].title.toLowerCase();
@@ -113,11 +149,11 @@ export function buildReadme(def, sample, allDefs) {
         `# ${def.title}`,
         r.intro,
         `Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.`,
-        ...zhSection(def),
+        ...zhSection(def, perResult),
         '## What you can do with it',
         r.uses.map((u) => `- ${u}`).join('\n'),
         '## What you get',
-        getTable(def),
+        getTable(def, perResult),
     ];
     if (sample?.length) {
         parts.push('## Sample result', `A real row from a test run${r.sampleNote ? ` (${r.sampleNote})` : ''}. Names are hidden here; your results include them.`,
@@ -132,17 +168,9 @@ export function buildReadme(def, sample, allDefs) {
         ].join('\n'),
         'Example input:',
         `\`\`\`json\n${exampleInput}\n\`\`\``,
-        '## Pricing',
-        'This Actor is priced per result (pay per event): each row in the dataset is one event, at the price of its type below. You do not pay for Apify compute on top.',
-        eventsTable(def),
-        r.costExample ? `Example: ${r.costExample}` : '',
-        'To cap the cost of a run, set **Maximum cost per run** in the run options; the run stops when it reaches it.',
-        '### Apify free plan',
-        `${freePlanSentence(def)} To lift it, upgrade to any paid Apify plan or use your own okdata API key.`,
-        '### Use your own okdata API key',
-        `Paste an okdata API key into **okdata API key (optional)** and the run is billed to your okdata balance at okdata's per-call prices instead of per result on Apify, with no free-plan limit. One okdata key also works for 60+ other platforms through its API and MCP server. A new key comes with $0.20 of trial credit: [get a key at okdata.online](${siteUrl(def)}).`,
+        ...pricingSection(def, perResult),
         '## Input',
-        inputTable(def),
+        inputTable(def, perResult),
         '## Output',
         `Each row is one result. The default view of the Output tab shows ${firstView}; the same fields come back on every okdata Actor.`,
         outputFields(def),
@@ -152,7 +180,7 @@ export function buildReadme(def, sample, allDefs) {
         `\`\`\`bash\ncurl -X POST "https://api.apify.com/v2/acts/okdata~${def.name}/run-sync-get-dataset-items?token=<APIFY_TOKEN>" \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify(r.exampleInput)}'\n\`\`\``,
         'AI agents can call it as a tool through the Apify MCP server (`https://mcp.apify.com`), or from Python and JavaScript with the Apify client libraries.',
         '## FAQ',
-        [...(r.faq ?? []), ...COMMON_FAQ].map(([q, a]) => `**${q}**\n\n${a}`).join('\n\n'),
+        [...(r.faq ?? []), ...commonFaq(perResult)].map(([q, a]) => `**${q}**\n\n${a}`).join('\n\n'),
         '## More okdata Actors',
         relatedList(def, allDefs),
         '---',
