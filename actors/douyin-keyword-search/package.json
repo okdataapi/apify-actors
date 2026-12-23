@@ -1,0 +1,17 @@
+{
+    "name": "douyin-keyword-search",
+    "version": "1.0.0",
+    "private": true,
+    "description": "Search several Douyin (抖音) keywords in one run. Each video once, with every keyword that found it and its rank, plus how much the keywords overlap. No login, no cookies.",
+    "type": "module",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "start": "node src/main.js"
+    },
+    "dependencies": {
+        "apify": "^3.8.0"
+    },
+    "license": "MIT"
+}

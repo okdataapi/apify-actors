@@ -325,3 +325,207 @@ test('a result resets the no-results guard, and your own key is never stopped by
     await runActor(def, { Actor: ownKey, log: quietLog, env: {}, createClient: createOwnKey });
     assert.equal(createOwnKey.calls.length, 6);
 });
+
+// Searches with several keywords (sections reading searchQueries).
+const kwSection = {
+    key: 'search', title: 'Search keywords', field: 'searchQueries', maxField: 'max', kind: 'video',
+    event: 'search-video', path: '/v1/demo/search', callPrice: 0.02, pageSize: 3,
+    plan: (entry) => ({ params: { query: entry } }),
+};
+const kwDef = { name: 'demo-keywords', sections: [kwSection] };
+
+/** Answers each keyword with its own pages of item IDs: { keyword: [['a', 'b'], ['c']] }. */
+const byQuery = (pagesByQuery, extra = {}) => fakeClientFactory((path, params) => {
+    const pages = pagesByQuery[params.query] ?? [];
+    const i = params.cursor ? Number(params.cursor) : 0;
+    const ids = pages[i] ?? [];
+    return { items: ids.map((id) => ({ id })), nextCursor: i + 1 < pages.length ? String(i + 1) : null, ...extra };
+});
+const ids = (Actor) => Actor.state.pushed.map((r) => r.id);
+const comparisonOf = (Actor, i = 0) => Actor.state.values.KEYWORD_COMPARISON.comparisons[i];
+const callsFor = (createClient, query) => createClient.calls.filter((c) => c.params.query === query).length;
+
+test('two keywords: a video both find is saved once and lists both keywords with its rank under each', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['camping gear', 'outdoor gear'], max: 3, okdataApiKey: KEY } });
+    const createClient = byQuery({ 'camping gear': [['a', 'b', 'c']], 'outdoor gear': [['d', 'b', 'e']] });
+    await runActor(kwDef, { Actor, log: quietLog, env: {}, createClient });
+    // Best rank first; at equal rank the keyword given first.
+    assert.deepEqual(ids(Actor), ['a', 'd', 'b', 'c', 'e']);
+    const b = Actor.state.pushed.find((r) => r.id === 'b');
+    assert.equal(b.input, 'camping gear');
+    assert.deepEqual(b.matched_keywords, [{ keyword: 'camping gear', rank: 2 }, { keyword: 'outdoor gear', rank: 2 }]);
+    assert.deepEqual(Actor.state.pushed.find((r) => r.id === 'e').matched_keywords, [{ keyword: 'outdoor gear', rank: 3 }]);
+    assert.deepEqual(Object.keys(b).slice(0, 3), ['kind', 'input', 'matched_keywords']);
+    assert.deepEqual(Actor.state.values.OUTPUT.failedEntries, []);
+    assert.match(Actor.state.exit, /1 result matched more than one keyword; the keyword comparison is in the KEYWORD_COMPARISON record/);
+});
+
+test('the run saves the keyword comparison: found, only this keyword, and the overlap of each pair', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['camping gear', 'outdoor gear'], max: 3, okdataApiKey: KEY } });
+    const createClient = byQuery({ 'camping gear': [['a', 'b', 'c']], 'outdoor gear': [['d', 'b', 'e']] });
+    await runActor(kwDef, { Actor, log: quietLog, env: {}, createClient });
+    const record = Actor.state.values.KEYWORD_COMPARISON;
+    assert.equal(record.actor, 'demo-keywords');
+    assert.equal(record.complete, true);
+    const c = comparisonOf(Actor);
+    assert.equal(c.section, 'search');
+    assert.equal(c.resultsPerKeyword, 3);
+    assert.equal(c.uniqueResults, 5);
+    assert.equal(c.savedToDataset, 5);
+    assert.equal(c.foundByMoreThanOneKeyword, 1);
+    assert.deepEqual(c.byKeyword, [
+        { keyword: 'camping gear', status: 'complete', found: 3, onlyThisKeyword: 2, alsoFoundByOtherKeywords: 1 },
+        { keyword: 'outdoor gear', status: 'complete', found: 3, onlyThisKeyword: 2, alsoFoundByOtherKeywords: 1 },
+    ]);
+    assert.deepEqual(c.pairs, [{ keywordA: 'camping gear', keywordB: 'outdoor gear', inBoth: 1, shareOfA: 0.333, shareOfB: 0.333, jaccard: 0.2 }]);
+});
+
+test('every keyword is searched to the same depth, counting results an earlier keyword found', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['k1', 'k2'], max: 6, okdataApiKey: KEY } });
+    const createClient = byQuery({ k1: [['a', 'b', 'c'], ['d', 'e', 'f']], k2: [['a', 'b', 'c'], ['d', 'e', 'g'], ['h', 'i', 'j']] });
+    await runActor(kwDef, { Actor, log: quietLog, env: {}, createClient });
+    assert.equal(callsFor(createClient, 'k2'), 2);
+    assert.deepEqual([...ids(Actor)].sort(), ['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+    assert.deepEqual(comparisonOf(Actor).byKeyword.map((k) => [k.found, k.onlyThisKeyword]), [[6, 1], [6, 1]]);
+});
+
+test('a keyword whose results an earlier keyword all found is not an empty entry', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['k1', 'k2'], max: 3, okdataApiKey: KEY } });
+    const createClient = byQuery({ k1: [['a', 'b', 'c']], k2: [['c', 'b', 'a']] });
+    await runActor(kwDef, { Actor, log: quietLog, env: {}, createClient });
+    assert.equal(Actor.state.pushed.length, 3);
+    assert.deepEqual(Actor.state.values.OUTPUT.failedEntries, []);
+    assert.deepEqual(comparisonOf(Actor).pairs[0].inBoth, 3);
+    assert.deepEqual(Actor.state.pushed.find((r) => r.id === 'a').matched_keywords, [{ keyword: 'k1', rank: 1 }, { keyword: 'k2', rank: 3 }]);
+});
+
+test('a repeat on a later page of the same keyword keeps its first rank', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['k1'], max: 5, okdataApiKey: KEY } });
+    const createClient = byQuery({ k1: [['a', 'b', 'c'], ['c', 'd', 'e']] });
+    await runActor(kwDef, { Actor, log: quietLog, env: {}, createClient });
+    assert.deepEqual(ids(Actor), ['a', 'b', 'c', 'd', 'e']);
+    assert.deepEqual(Actor.state.pushed.map((r) => r.matched_keywords[0].rank), [1, 2, 3, 4, 5]);
+    assert.equal(comparisonOf(Actor).byKeyword[0].found, 5);
+});
+
+test('one keyword: rows are saved page by page, each with its keyword and rank', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['k1'], max: 6, okdataApiKey: KEY } });
+    const savedBeforeCall = [];
+    const createClient = fakeClientFactory((path, params) => {
+        savedBeforeCall.push(Actor.state.pushed.length);
+        return params.cursor ? { items: items(3, 'b') } : { items: items(3, 'a'), nextCursor: 'c1' };
+    });
+    await runActor(kwDef, { Actor, log: quietLog, env: {}, createClient });
+    assert.deepEqual(savedBeforeCall, [0, 3]);
+    assert.deepEqual(Actor.state.pushed[4].matched_keywords, [{ keyword: 'k1', rank: 5 }]);
+    assert.deepEqual(comparisonOf(Actor).pairs, []);
+    assert.doesNotMatch(Actor.state.exit, /matched more than one keyword/);
+});
+
+test('per result: every saved row is charged once and a duplicate is never charged', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['k1', 'k2'], max: 3 }, atHome: true, prices: { 'search-video': 0.01 } });
+    const createClient = byQuery({ k1: [['a', 'b', 'c']], k2: [['b', 'c', 'd']] });
+    await runActor(kwDef, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient });
+    assert.deepEqual([...ids(Actor)].sort(), ['a', 'b', 'c', 'd']);
+    assert.equal(Actor.state.charged['search-video'], 4);
+});
+
+test('max cost: rows waiting for the other keywords count against the budget', async () => {
+    // 5 rows of budget; a call needs 3 to pay back (0.02 / (0.8 * 0.01)). After k1, 3 rows wait: no call for k2.
+    const Actor = fakeActor({ input: { searchQueries: ['k1', 'k2'], max: 3 }, atHome: true, prices: { 'search-video': 0.01 }, maxCharge: 0.05 });
+    const createClient = byQuery({ k1: [['a', 'b', 'c']], k2: [['d', 'e', 'f']] });
+    await runActor(kwDef, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient });
+    assert.equal(createClient.calls.length, 1);
+    assert.equal(Actor.state.charged['search-video'], 3);
+    assert.deepEqual(comparisonOf(Actor).byKeyword.map((k) => k.status), ['complete', 'not_searched']);
+    assert.equal(Actor.state.values.KEYWORD_COMPARISON.complete, false);
+    assert.match(Actor.state.exit, /maximum cost per run/);
+});
+
+test('max cost: rows past the budget are not saved, and nothing is pushed once it is spent', async () => {
+    // 4 rows of budget, a page of 5: the call is allowed (3 pay it back) but only 4 rows fit.
+    const def5 = { name: 'demo-keywords', sections: [{ ...kwSection, pageSize: 5 }] };
+    const Actor = fakeActor({ input: { searchQueries: ['k1', 'k2'], max: 5 }, atHome: true, prices: { 'search-video': 0.01 }, maxCharge: 0.04 });
+    const createClient = byQuery({ k1: [['a', 'b', 'c', 'd', 'e']], k2: [['f', 'g', 'h', 'i', 'j']] });
+    await runActor(def5, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient });
+    assert.equal(createClient.calls.length, 1);
+    assert.deepEqual(ids(Actor), ['a', 'b', 'c', 'd']);
+    assert.equal(Actor.state.charged['search-video'], 4);
+});
+
+test('free sample: the keywords share the free calls evenly and the run keeps to 20 results', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['k1', 'k2'], max: 100 }, atHome: true, isPayPerEvent: false });
+    const page = (prefix, i) => Array.from({ length: 20 }, (_, n) => `${prefix}${i}-${n}`);
+    const createClient = byQuery({ k1: [page('a', 0), page('a', 1)], k2: [page('b', 0), page('b', 1)] });
+    await runActor(kwDef, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY }, createClient });
+    assert.equal(callsFor(createClient, 'k1'), 1);
+    assert.equal(callsFor(createClient, 'k2'), 1);
+    assert.equal(Actor.state.pushed.length, FREE_PLAN_MAX_RESULTS);
+    // Best rank first, so the sample holds the top results of both keywords.
+    assert.equal(Actor.state.pushed.filter((r) => r.input === 'k1').length, 10);
+    assert.equal(Actor.state.pushed.filter((r) => r.input === 'k2').length, 10);
+    const c = comparisonOf(Actor);
+    assert.deepEqual(c.byKeyword.map((k) => [k.found, k.status]), [[20, 'partial'], [20, 'partial']]);
+    assert.equal(c.uniqueResults, 40);
+    assert.equal(c.savedToDataset, 20);
+    assert.equal(Actor.state.values.OUTPUT.stoppedBecause, 'free-plan');
+    assert.match(Actor.state.exit, /free sample/i);
+    assert.match(Actor.state.exit, /keywords share it/);
+    assert.deepEqual(Actor.state.charged, {});
+});
+
+test('free sample with more keywords than free calls: the rest are listed as not searched', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['k1', 'k2', 'k3', 'k4'], max: 3 }, atHome: true, isPayPerEvent: false });
+    const createClient = byQuery({ k1: [['a']], k2: [['b']], k3: [['c']], k4: [['d']] });
+    await runActor(kwDef, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY }, createClient });
+    assert.equal(createClient.calls.length, 3);
+    assert.deepEqual(ids(Actor).sort(), ['a', 'b', 'c']);
+    assert.deepEqual(comparisonOf(Actor).byKeyword.map((k) => k.status), ['complete', 'complete', 'complete', 'not_searched']);
+    assert.equal(Actor.state.values.OUTPUT.stoppedBecause, 'free-plan');
+});
+
+test('rows waiting for the other keywords are still saved when the run stops on an error', async () => {
+    const Actor = fakeActor({ input: { searchQueries: ['k1', 'k2'], max: 3, okdataApiKey: KEY } });
+    const createClient = fakeClientFactory((path, params) => (params.query === 'k1'
+        ? { items: items(3, 'a') }
+        : new OkdataError('balance', { code: 'insufficient_balance', status: 402, fatal: true })));
+    await runActor(kwDef, { Actor, log: quietLog, env: {}, createClient });
+    assert.equal(Actor.state.pushed.length, 3);
+    assert.match(Actor.state.failed, /okdata balance is too low/);
+    assert.deepEqual(comparisonOf(Actor).byKeyword.map((k) => k.status), ['complete', 'failed']);
+    assert.equal(Actor.state.values.OUTPUT.results, 3);
+});
+
+test('the no-results guard counts rows that wait for the other keywords', async () => {
+    const queries = ['k1', 'k2', 'k3', 'k4', 'k5'];
+    const Actor = fakeActor({ input: { searchQueries: queries, max: 3 }, atHome: true, prices: { 'search-video': 0.01 } });
+    const createClient = fakeClientFactory((path, params) => ({ items: items(3, params.query), amount: 0.1 }));
+    await runActor(kwDef, { Actor, log: quietLog, env: { OKDATA_API_KEY: KEY, APIFY_USER_IS_PAYING: '1' }, createClient });
+    assert.equal(createClient.calls.length, 5);
+    assert.equal(Actor.state.pushed.length, 15);
+    assert.equal(Actor.state.values.OUTPUT.stoppedBecause, null);
+});
+
+test('each platform of a multi-platform search has its own rows and its own comparison', async () => {
+    const platformSection = (platform) => ({ ...kwSection, key: platform, platform, path: `/v1/${platform}/search`, event: `${platform}-video` });
+    const multi = { name: 'demo-multi', sections: [platformSection('p1'), platformSection('p2')] };
+    const Actor = fakeActor({ input: { searchQueries: ['k1', 'k2'], max: 3, okdataApiKey: KEY } });
+    const createClient = fakeClientFactory((path, params) => ({ items: [{ id: 'same' }, { id: `${path}-${params.query}` }] }));
+    await runActor(multi, { Actor, log: quietLog, env: {}, createClient });
+    assert.equal(Actor.state.pushed.filter((r) => r.id === 'same').length, 2);
+    const record = Actor.state.values.KEYWORD_COMPARISON;
+    assert.deepEqual(record.comparisons.map((c) => [c.section, c.platform, c.uniqueResults, c.pairs[0].inBoth]), [['p1', 'p1', 3, 1], ['p2', 'p2', 3, 1]]);
+});
+
+test('a keyword Actor run without keywords still saves an empty comparison; other Actors save none', async () => {
+    const withProfiles = { name: 'demo-keywords', sections: [kwSection, { ...def.sections[0], key: 'profile', field: 'profiles' }] };
+    const Actor = fakeActor({ input: { profiles: ['someone'], okdataApiKey: KEY } });
+    await runActor(withProfiles, { Actor, log: quietLog, env: {}, createClient: fakeClientFactory(() => ({ items: items(2) })) });
+    assert.deepEqual(Actor.state.values.KEYWORD_COMPARISON.comparisons, []);
+    assert.equal(Actor.state.pushed[0].matched_keywords, undefined);
+
+    const plain = fakeActor({ input: { q: ['coffee'], okdataApiKey: KEY } });
+    await runActor(def, { Actor: plain, log: quietLog, env: {}, createClient: fakeClientFactory(() => ({ items: items(2) })) });
+    assert.equal(plain.state.values.KEYWORD_COMPARISON, undefined);
+    assert.equal(plain.state.pushed[0].matched_keywords, undefined);
+});

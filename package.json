@@ -11,7 +11,7 @@
         "build": "node scripts/build.mjs",
         "test": "node test/run.mjs",
         "check-catalog": "node scripts/check-catalog.mjs",
-        "test:sdk": "node test/sdk-charging.mjs"
+        "test:sdk": "node test/sdk-charging.mjs && node test/sdk-keywords.mjs"
     },
     "devDependencies": {
         "apify": "^3.8.0"

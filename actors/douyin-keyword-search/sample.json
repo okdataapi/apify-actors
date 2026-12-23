@@ -1,0 +1,82 @@
+[
+  {
+    "kind": "video",
+    "input": "露营装备",
+    "matched_keywords": [
+      {
+        "keyword": "露营装备",
+        "rank": 7
+      },
+      {
+        "keyword": "户外装备",
+        "rank": 3
+      }
+    ],
+    "id": "7674219883990764800",
+    "url": "https://www.douyin.com/video/7674219883990764800",
+    "type": "video",
+    "text": "十大户外露营常用装备靠谱品牌 #户外装备 #新手露营 #户外品牌",
+    "lang": "zh",
+    "published_at": "2026-08-15T11:32:44.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "followers": 11952,
+      "verified": true
+    },
+    "metrics": {
+      "likes": 679,
+      "comments": 40,
+      "shares": 129,
+      "favorites": 683
+    },
+    "images": null,
+    "hashtags": [
+      "户外装备",
+      "新手露营",
+      "户外品牌"
+    ],
+    "fetched_at": "2026-12-23T10:04:29.247Z"
+  },
+  {
+    "kind": "video",
+    "input": "露营装备",
+    "matched_keywords": [
+      {
+        "keyword": "露营装备",
+        "rank": 1
+      }
+    ],
+    "id": "7650464886887075135",
+    "url": "https://www.douyin.com/video/7650464886887075135",
+    "type": "video",
+    "text": "第一次露营装备千万别多买！就这几样够用了！ #露营 #露营装备 #户外 #新手套装 #户外装备",
+    "lang": "zh",
+    "published_at": "2026-06-12T11:11:12.000Z",
+    "author": {
+      "id": "(hidden)",
+      "username": "(hidden)",
+      "name": "(hidden)",
+      "avatar_url": "(hidden)",
+      "followers": 12695,
+      "verified": true
+    },
+    "metrics": {
+      "likes": 5599,
+      "comments": 337,
+      "shares": 1857,
+      "favorites": 2847
+    },
+    "images": null,
+    "hashtags": [
+      "露营",
+      "露营装备",
+      "户外",
+      "新手套装",
+      "户外装备"
+    ],
+    "fetched_at": "2026-12-23T10:04:29.247Z"
+  }
+]

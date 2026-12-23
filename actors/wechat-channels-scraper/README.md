@@ -18,6 +18,8 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 
 视频号的作品和评论数据，可以用 okdata 社媒数据 API 的这个视频号 Actor 拿，不用扫码登录微信，不用 Cookie。按关键词搜作品，返回描述、账号名、发布时间、时长和链接；按账号拿作品列表，还带点赞、评论、转发和收藏数；填作品 ID 或链接拿评论，带点赞数、回复数、IP 属地和时间。
 
+一次填多个关键词时，同一条结果只返回一次：`matched_keywords` 写明它被哪几个关键词搜到、在每个词下排第几。每个词都搜到同样的深度，前面的词已经搜到的也算在内，所以几个词的数字可以直接比。运行结束还会在 `KEYWORD_COMPARISON` 记录里存一份关键词对比：每个词搜到多少条、其中多少条只有这个词搜得到、每两个词重合多少条。免费试用时几个词平分额度，每个词搜得一样深。
+
 不填 key 也能免费试用：每次运行最多返回 20 条。
 
 怎么用：在 Input 里填关键词、链接或 ID（一行一个），设好每项要几条，点 Start。结果在 Output 里，可以下载 JSON、CSV 或 Excel，也可以用 Apify API 取；用 Apify 的 Schedules 可以每天或每小时定时跑。
@@ -30,6 +32,14 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Monitor competitors' and creators' Channels accounts and how each video does.
 - Collect comments for customer feedback and content ideas.
 - Track Channels next to Douyin and Xiaohongshu with the same fields.
+
+## Several keywords in one run
+
+Give two or more keywords and each video comes back once, however many keywords found it. Its `matched_keywords` field lists every keyword that found it and its rank there (1 is the first result); `input` is the first of them in your list. Each keyword is searched to the same depth (**Max videos per keyword**), counting videos an earlier keyword already found, so the counts compare fairly and a keyword can add fewer new rows than that.
+
+The run also saves a keyword comparison in the key-value store record `KEYWORD_COMPARISON`: for each keyword, how many results it found and how many no other keyword found; for each pair of keywords, how many results both found and what share of each keyword's results that is.
+
+A run without your own okdata API key is a free sample (see Pricing); the keywords share it evenly, so each is searched as deep as the others.
 
 ## Sample result
 
@@ -110,6 +120,7 @@ Each row is one result. The default view of the Output tab shows posts; the same
 | --- | --- |
 | `kind` | What the row is: note, video, comment, trend, transcript… |
 | `input` | The keyword, link, ID or board of your input the row came from. |
+| `matched_keywords` | Keyword searches: every keyword that found the row, with its rank there (1 is the first result). `input` is the first of them in your list. |
 | `platform` | Platform of the row, where the Actor reads several. |
 | `id`, `url` | The item's ID and link on the platform. |
 | `type`, `title`, `text` | Format (video, image, article…), title where there is one, and the caption or body as plain text. |
@@ -123,7 +134,7 @@ Each row is one result. The default view of the Output tab shows posts; the same
 | `likes`, `replies`, `ip_location` | Likes, reply count and the region the platform shows next to it. |
 | `fetched_at` | When the row was fetched. |
 
-Each run also saves a summary in the key-value store record `OUTPUT`: results per input type, and the inputs that returned nothing with the reason.
+Each run also saves a summary in the key-value store record `OUTPUT`: results per input type, and the inputs that returned nothing with the reason. Runs with search keywords also save the keyword comparison in `KEYWORD_COMPARISON` (see "Several keywords in one run").
 
 ## Use it from code or an AI agent
 

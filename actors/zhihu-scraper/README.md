@@ -20,6 +20,14 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Track the questions in your category and the answers that rank first.
 - Find writers and experts in a niche.
 
+## Several keywords in one run
+
+Give two or more keywords and each post comes back once, however many keywords found it. Its `matched_keywords` field lists every keyword that found it and its rank there (1 is the first result); `input` is the first of them in your list. Each keyword is searched to the same depth (**Max results per keyword**), counting posts an earlier keyword already found, so the counts compare fairly and a keyword can add fewer new rows than that.
+
+The run also saves a keyword comparison in the key-value store record `KEYWORD_COMPARISON`: for each keyword, how many results it found and how many no other keyword found; for each pair of keywords, how many results both found and what share of each keyword's results that is.
+
+A run without your own okdata API key is a free sample (see Pricing); the keywords share it evenly, so each is searched as deep as the others.
+
 ## Sample result
 
 A real row from a test run. Names are hidden here; your results include them.
@@ -126,6 +134,7 @@ Each row is one result. The default view of the Output tab shows posts; the same
 | --- | --- |
 | `kind` | What the row is: note, video, comment, trend, transcript… |
 | `input` | The keyword, link, ID or board of your input the row came from. |
+| `matched_keywords` | Keyword searches: every keyword that found the row, with its rank there (1 is the first result). `input` is the first of them in your list. |
 | `id`, `url` | The item's ID and link on the platform. |
 | `type`, `title`, `text` | Format (video, image, article…), title where there is one, and the caption or body as plain text. |
 | `published_at` | When it was published, ISO 8601 in UTC. |
@@ -134,7 +143,7 @@ Each row is one result. The default view of the Output tab shows posts; the same
 | `images`, `hashtags` | Image URLs and hashtags or topics, where the platform has them. |
 | `fetched_at` | When the row was fetched. |
 
-Each run also saves a summary in the key-value store record `OUTPUT`: results per input type, and the inputs that returned nothing with the reason.
+Each run also saves a summary in the key-value store record `OUTPUT`: results per input type, and the inputs that returned nothing with the reason. Runs with search keywords also save the keyword comparison in `KEYWORD_COMPARISON` (see "Several keywords in one run").
 
 ## Use it from code or an AI agent
 

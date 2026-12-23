@@ -14,6 +14,12 @@
             "title": "Run summary",
             "description": "Results per input type, and the inputs that returned nothing with the reason.",
             "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+        },
+        "keywordComparison": {
+            "type": "string",
+            "title": "Keyword comparison",
+            "description": "Per keyword: results found and results no other keyword found. Per pair of keywords: results both found.",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/KEYWORD_COMPARISON"
         }
     }
 }

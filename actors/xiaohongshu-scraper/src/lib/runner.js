@@ -1,8 +1,10 @@
 // Shared run loop for the okdata Actors. Each Actor describes its sections (what to read and
 // which okdata endpoint answers it) in src/actor.js; this file does the rest: key choice,
-// paging, de-duplication, pay-per-event charging, the free-plan limit and the run summary.
+// paging, de-duplication, pay-per-event charging, the free-plan limit, the keyword comparison
+// and the run summary.
 import { createOkdataClient, OkdataError } from './okdata.js';
 import { InputError } from './links.js';
+import { KEYWORD_COMPARISON_KEY, KeywordMatches, hasKeywordSearch, isKeywordSection } from './keywords.js';
 
 export const FREE_PLAN_MAX_RESULTS = 20;
 export const FREE_PLAN_MAX_CALLS = 3;
@@ -11,6 +13,9 @@ const MAX_PAGES_PER_ENTRY = 500;
 // Per-result mode: inputs that return nothing still cost okdata a call. Stop after this much
 // spent in a row without a single result (a list of dead links, a typo in every ID).
 const MAX_SPEND_WITHOUT_RESULTS_USD = 0.25;
+// The rows of a search with several keywords wait until every keyword is searched, so each row lists
+// all the keywords that found it. Past this many waiting rows they are saved early, to bound memory.
+const MAX_WAITING_ROWS = 20_000;
 const STATUS_EVERY_MS = 5000;
 const DATASET_ITEM_EVENT = 'apify-default-dataset-item';
 
@@ -72,9 +77,12 @@ export function noKeyMessage(def) {
         + `(get one at ${siteUrl(def)} ; ${TRIAL_CREDIT}) and run again.`;
 }
 
+const SHARED_BY_KEYWORDS = 'With several keywords, the keywords share it evenly, so each is searched as deep as the others. ';
+
 /** A run on our key without per-event prices is a free sample; this says it stopped at the sample's limit. */
-export function freeSampleNote(def) {
+export function freeSampleNote(def, { sharedByKeywords = false } = {}) {
     return `This was a free sample, which stops at ${FREE_PLAN_MAX_RESULTS} results (fewer for details and transcripts). `
+        + (sharedByKeywords ? SHARED_BY_KEYWORDS : '')
         + 'This limit is set by the developer of this Actor, not by Apify. '
         + `To get everything you asked for, use your own okdata API key (${siteUrl(def)} ; ${TRIAL_CREDIT}).`;
 }
@@ -84,8 +92,9 @@ export function freeSampleSpentMessage(def) {
         + `Use your own okdata API key (${siteUrl(def)} ; ${TRIAL_CREDIT}), or try again later.`;
 }
 
-export function freePlanNote() {
+export function freePlanNote({ sharedByKeywords = false } = {}) {
     return `Apify free plan: this run stopped at the free-plan limit (${FREE_PLAN_MAX_RESULTS} results per run, fewer for details and transcripts). `
+        + (sharedByKeywords ? SHARED_BY_KEYWORDS : '')
         + 'This limit is set by the developer of this Actor, not by Apify. '
         + 'Upgrade to a paid Apify plan, or use your own okdata API key, to get everything you asked for.';
 }
@@ -178,14 +187,35 @@ export async function runActor(def, { Actor, log = console, env = process.env, c
     try {
         await run.all(work);
     } catch (err) {
-        // Anything unexpected still ends with a summary and a clear status, never a bare crash.
-        if (!(err instanceof OkdataError)) {
-            const detail = String(err?.stack ?? err).split(apiKey).join('okd_***');
-            log.error?.(`Unexpected error: ${detail}`);
-        }
-        fatal = err instanceof OkdataError ? err : new OkdataError('Unexpected error', { code: 'internal', fatal: true });
+        fatal = asFatal(err, apiKey, log);
+    }
+    try {
+        // Rows of a keyword search that were still waiting for the other keywords when the run stopped.
+        await run.flush();
+    } catch (err) {
+        fatal = fatal ?? asFatal(err, apiKey, log);
     }
     await run.finish(billing, fatal, log);
+}
+
+/** Anything unexpected still ends with a summary and a clear status, never a bare crash. */
+function asFatal(err, apiKey, log) {
+    if (err instanceof OkdataError) return err;
+    const detail = String(err?.stack ?? err).split(apiKey).join('okd_***');
+    log.error?.(`Unexpected error: ${detail}`);
+    return new OkdataError('Unexpected error', { code: 'internal', fatal: true });
+}
+
+/** Consecutive waiting rows with the same event and section, as rows ready to save with all their keywords. */
+function readyGroups(waiting) {
+    const groups = [];
+    for (const w of waiting) {
+        const row = { ...w.row, matched_keywords: w.matches.matchesOf(w.key) };
+        const last = groups[groups.length - 1];
+        if (last && last.event === w.event && last.sectionKey === w.sectionKey) last.rows.push(row);
+        else groups.push({ event: w.event, sectionKey: w.sectionKey, rows: [row] });
+    }
+    return groups;
 }
 
 class Run {
@@ -199,6 +229,12 @@ class Run {
         this.failed = [];
         this.seen = new Set();
         this.duplicates = 0;
+        this.accepted = 0; // rows taken for the dataset: saved, or waiting for the other keywords
+        this.waiting = [];
+        this.waitingByEvent = new Map();
+        this.keywordSearches = [];
+        this.freeCut = false; // a keyword got less than asked because the free limits were shared out
+        this.savedEarly = false;
         this.spentAtLastResult = 0;
         this.lastStatusAt = 0;
         this.ctx = { input, lookup: (path, params) => this.call(path, params) };
@@ -224,9 +260,13 @@ class Run {
     budgetAllows(plan) {
         if (!this.charging) return true;
         const { manager, pricing, atHome } = this.charging;
-        const remaining = manager.calculateMaxEventChargeCountWithinLimit(plan.event);
+        const priceOf = (event) => (atHome ? pricing.perEventPrices[event] : 1);
+        const price = priceOf(plan.event);
+        // Rows waiting for the other keywords are charged when they are saved: count them as spent.
+        let waitingUsd = 0;
+        for (const [event, count] of this.waitingByEvent) waitingUsd += count * priceOf(event);
+        const remaining = manager.calculateMaxEventChargeCountWithinLimit(plan.event) - Math.ceil(waitingUsd / price - 1e-9);
         if (remaining <= 0) return false;
-        const price = atHome ? pricing.perEventPrices[plan.event] : 1;
         const breakEven = Math.ceil((plan.callPrice ?? 0) / (APIFY_SHARE * price));
         const expected = plan.single ? 1 : (plan.pageSize ?? breakEven);
         return remaining >= Math.max(1, Math.min(breakEven, expected));
@@ -272,6 +312,18 @@ class Run {
         return { ...base, ...extra, params: { ...(extra.params ?? {}) } };
     }
 
+    makeRow(item, page, plan, entry, section, labeled = false) {
+        const row = {
+            kind: plan.kind,
+            input: entry,
+            ...(labeled ? { matched_keywords: null } : {}),
+            ...(plan.platform ? { platform: plan.platform } : {}),
+            ...item,
+            fetched_at: page.fetchedAt,
+        };
+        return section.mapRow ? section.mapRow(row, plan) : row;
+    }
+
     toRows(page, plan, entry, section) {
         const rows = [];
         for (const item of page.items) {
@@ -282,13 +334,71 @@ class Run {
                 continue;
             }
             if (key) this.seen.add(key);
-            const row = { kind: plan.kind, input: entry, ...(plan.platform ? { platform: plan.platform } : {}), ...item, fetched_at: page.fetchedAt };
-            rows.push(section.mapRow ? section.mapRow(row, plan) : row);
+            rows.push(this.makeRow(item, page, plan, entry, section));
         }
         return rows;
     }
 
-    async entry(section, entry) {
+    /** A keyword-search page: every item gets this keyword's rank; only items no keyword returned before become rows. */
+    keywordRows(page, plan, entry, section, matches) {
+        const rows = [];
+        let found = 0;
+        for (const item of page.items) {
+            const hit = matches.add(entry, itemKey(`${section.key}:${plan.kind}`, entry, item));
+            if (hit) found += 1;
+            if (!hit?.isNew) {
+                // Returned by this keyword on an earlier page, or found by an earlier keyword: one row, more labels.
+                this.duplicates += 1;
+                continue;
+            }
+            rows.push({ key: hit.key, row: this.makeRow(item, page, plan, entry, section, true) });
+        }
+        return { rows, found };
+    }
+
+    async takePage(page, plan, entry, section) {
+        const rows = this.toRows(page, plan, entry, section);
+        const pushed = await this.push(rows, plan, section.key);
+        this.accepted += pushed;
+        return { rows: pushed, found: rows.length };
+    }
+
+    async takeKeywordPage(page, plan, entry, section, search) {
+        const { rows, found } = this.keywordRows(page, plan, entry, section, search.matches);
+        for (const { key, row } of rows) this.waiting.push({ key, row, event: plan.event, sectionKey: section.key, matches: search.matches });
+        this.waitingByEvent.set(plan.event, (this.waitingByEvent.get(plan.event) ?? 0) + rows.length);
+        this.accepted += rows.length;
+        if (search.matches.size === 1) {
+            await this.flush(); // nothing else can label these rows
+        } else if (this.waiting.length >= MAX_WAITING_ROWS) {
+            this.warn(`More than ${MAX_WAITING_ROWS} results are waiting for the other keywords, so they are saved now; their matched_keywords list only the keywords searched so far.`);
+            this.savedEarly = true;
+            await this.flush();
+        }
+        return { rows: rows.length, found };
+    }
+
+    /** Saves the rows waiting for the other keywords: best rank first, each with every keyword that found it. */
+    async flush() {
+        if (!this.waiting.length) return;
+        const waiting = this.waiting
+            .map((w, i) => ({ w, i, at: w.matches.sortKey(w.key) }))
+            .sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1] || a.i - b.i)
+            .map(({ w }) => w);
+        this.waiting = [];
+        this.waitingByEvent = new Map();
+        for (const group of readyGroups(waiting)) {
+            // Pushing on a spent budget would charge one row past it; stop instead.
+            if (this.charging && this.charging.manager.calculateMaxEventChargeCountWithinLimit(group.event) <= 0) break;
+            await this.push(group.rows, { event: group.event }, group.sectionKey);
+        }
+    }
+
+    maxPerEntry(section, plan = section) {
+        return plan.single ? 1 : Math.max(1, Number(this.input[section.maxField] ?? section.defaultMax ?? 20));
+    }
+
+    async entry(section, entry, search = null) {
         // Check the budget before anything is spent on this entry, link lookups included.
         if (section.event && !this.budgetAllows({ event: section.event, callPrice: section.callPrice, pageSize: section.pageSize, single: section.single })) {
             this.stopped = 'max-charge';
@@ -301,40 +411,21 @@ class Run {
             if (err instanceof FreePlanStop) return;
             if (!(err instanceof InputError || err instanceof OkdataError) || err.fatal) throw err;
             this.fail(section, entry, err);
+            search?.matches.setStatus(entry, 'failed');
             return;
         }
         if (this.stopped) return;
-        const max = plan.single ? 1 : Math.max(1, Number(this.input[section.maxField] ?? section.defaultMax ?? 20));
-        let cursor = null;
-        let got = 0;
         const duplicatesBefore = this.duplicates;
-        for (let pages = 0; pages < MAX_PAGES_PER_ENTRY && !this.stopped; pages += 1) {
-            if (!this.budgetAllows(plan)) {
-                this.stopped = 'max-charge';
-                return;
-            }
-            let page;
-            try {
-                page = await this.call(plan.path, { ...plan.params, view: plan.view, ...(cursor ? { cursor } : {}) });
-            } catch (err) {
-                if (err instanceof FreePlanStop) return;
-                if (!(err instanceof OkdataError) || err.fatal) throw err;
-                if (plan.fallback && err.code === 'not_found' && got === 0) {
-                    // e.g. a Bilibili video without subtitles: try speech recognition instead.
-                    plan = { ...plan, ...plan.fallback, fallback: null };
-                    continue;
-                }
-                this.fail(section, entry, err);
-                return;
-            }
-            const rows = this.toRows(page, plan, entry, section);
-            got += await this.push(rows, plan, section.key);
-            if (rows.length) await this.status(`${section.title ?? section.key}: ${plural(got, 'result')} for "${entry.slice(0, 40)}"`);
-            const noProgress = rows.length === 0 || page.nextCursor === cursor;
-            if (plan.single || got >= max || !page.nextCursor || noProgress) break;
-            cursor = page.nextCursor;
+        let read;
+        try {
+            read = await this.readPages(section, entry, plan, search);
+        } catch (err) {
+            search?.matches.setStatus(entry, 'failed');
+            throw err;
         }
-        if (got === 0 && !this.stopped) {
+        if (search) search.matches.setStatus(entry, read.failed ? 'failed' : read.done ? 'complete' : read.calls ? 'partial' : 'not_searched');
+        // A keyword counts what it found, also results an earlier keyword found; other entries count their new rows.
+        if ((search ? read.found : read.got) === 0 && !this.stopped && !read.failed) {
             const allSeen = this.duplicates > duplicatesBefore;
             this.failed.push({
                 section: section.key,
@@ -345,14 +436,71 @@ class Run {
         }
     }
 
+    /** Reads an entry page by page. done: it reached the number asked for or the last result. */
+    async readPages(section, entry, firstPlan, search) {
+        let plan = firstPlan;
+        const max = this.maxPerEntry(section, plan);
+        let cursor = null;
+        let got = 0;
+        let found = 0;
+        let calls = 0;
+        for (let pages = 0; pages < MAX_PAGES_PER_ENTRY && !this.stopped; pages += 1) {
+            if (search && calls >= search.callsPerKeyword) {
+                this.freeCut = true;
+                return { got, found, calls, done: false };
+            }
+            if (!this.budgetAllows(plan)) {
+                this.stopped = 'max-charge';
+                return { got, found, calls, done: false };
+            }
+            let page;
+            try {
+                calls += 1;
+                page = await this.call(plan.path, { ...plan.params, view: plan.view, ...(cursor ? { cursor } : {}) });
+            } catch (err) {
+                if (err instanceof FreePlanStop) return { got, found, calls: calls - 1, done: false };
+                if (!(err instanceof OkdataError) || err.fatal) throw err;
+                if (plan.fallback && err.code === 'not_found' && got === 0) {
+                    // e.g. a Bilibili video without subtitles: try speech recognition instead.
+                    plan = { ...plan, ...plan.fallback, fallback: null };
+                    continue;
+                }
+                this.fail(section, entry, err);
+                return { got, found, calls, done: false, failed: true };
+            }
+            const taken = search ? await this.takeKeywordPage(page, plan, entry, section, search) : await this.takePage(page, plan, entry, section);
+            got += taken.rows;
+            found += taken.found;
+            const count = search ? found : got;
+            if (taken.found) await this.status(`${section.title ?? section.key}: ${plural(count, 'result')} for "${entry.slice(0, 40)}"`);
+            const noProgress = taken.found === 0 || page.nextCursor === cursor;
+            if (plan.single || count >= max || !page.nextCursor || noProgress) return { got, found, calls, done: true };
+            cursor = page.nextCursor;
+        }
+        return { got, found, calls, done: !this.stopped };
+    }
+
+    startKeywordSearch(section, entries) {
+        // On the free limits the keywords share the calls left evenly, so each is searched as deep as the others.
+        const callsPerKeyword = this.isFreePlan && entries.length > 1
+            ? Math.max(1, Math.floor(this.freeCallsLeft / entries.length))
+            : Infinity;
+        const search = { section, max: this.maxPerEntry(section), callsPerKeyword, matches: new KeywordMatches(entries) };
+        this.keywordSearches.push(search);
+        return search;
+    }
+
     async all(work) {
         for (const { section, entries } of work) {
+            if (this.stopped) return;
+            const search = isKeywordSection(section) ? this.startKeywordSearch(section, entries) : null;
             for (const entry of entries) {
-                if (this.stopped) return;
-                const before = this.results;
-                await this.entry(section, entry);
-                this.checkSpendWithoutResults(this.results > before);
+                if (this.stopped) break;
+                const before = this.accepted;
+                await this.entry(section, entry, search);
+                this.checkSpendWithoutResults(this.accepted > before);
             }
+            await this.flush();
         }
     }
 
@@ -367,27 +515,62 @@ class Run {
         if (spent - this.spentAtLastResult >= MAX_SPEND_WITHOUT_RESULTS_USD) this.stopped = this.stopped ?? 'no-results';
     }
 
+    keywordComparison() {
+        const comparisons = this.keywordSearches.map(({ section, max, matches }) => {
+            const { keywords, uniqueResults, foundByMoreThanOneKeyword, byKeyword, pairs } = matches.compare();
+            return {
+                section: section.key,
+                ...(section.platform ? { platform: section.platform } : {}),
+                keywords,
+                resultsPerKeyword: max,
+                uniqueResults,
+                foundByMoreThanOneKeyword,
+                savedToDataset: this.bySection[section.key] ?? 0,
+                byKeyword,
+                pairs,
+            };
+        });
+        const complete = !this.savedEarly && comparisons.every((c) => c.byKeyword.every((k) => k.status === 'complete'));
+        return {
+            actor: this.def.name,
+            complete,
+            comparisons,
+            ...(comparisons.length ? {} : { note: 'This run searched no keywords.' }),
+            finishedAt: new Date().toISOString(),
+        };
+    }
+
     async finish(mode, fatal, log) {
         const { Actor, def } = this;
         const samplesSpent = Boolean(fatal) && mode === 'free-sample' && FREE_SAMPLES_SPENT.has(fatal.code);
+        const cutByFreeLimit = this.stopped === 'free-plan' || this.freeCut;
         const summary = {
             actor: def.name,
             billing: BILLING_LABEL[mode],
             results: this.results,
             resultsBySection: this.bySection,
             okdataSpendUsd: mode === 'your-key' ? this.client.stats.spentUsd : undefined,
-            stoppedBecause: fatal ? (samplesSpent ? 'free-samples-used-up' : fatal.code === 'internal' ? 'error' : 'service') : this.stopped,
+            stoppedBecause: fatal ? (samplesSpent ? 'free-samples-used-up' : fatal.code === 'internal' ? 'error' : 'service') : (this.stopped ?? (this.freeCut ? 'free-plan' : null)),
             freePlanLimit: this.isFreePlan ? { results: FREE_PLAN_MAX_RESULTS, lookups: FREE_PLAN_MAX_CALLS } : undefined,
             failedEntries: this.failed,
             finishedAt: new Date().toISOString(),
         };
+        if (hasKeywordSearch(def)) await Actor.setValue?.(KEYWORD_COMPARISON_KEY, this.keywordComparison());
         await Actor.setValue?.('OUTPUT', summary);
 
         const parts = [`Done: ${plural(this.results, 'result')}.`];
         if (mode === 'your-key') parts.push(`Billed to your okdata key: ${usd(this.client.stats.spentUsd)}.`);
+        const compared = this.keywordSearches.filter((s) => s.matches.size > 1);
+        if (compared.length) {
+            const shared = compared.reduce((n, s) => n + s.matches.sharedCount(), 0);
+            parts.push(`${plural(shared, 'result')} matched more than one keyword; the keyword comparison is in the ${KEYWORD_COMPARISON_KEY} record.`);
+        }
         if (this.failed.length) parts.push(`${plural(this.failed.length, 'entry', 'entries')} returned nothing; see the log and the OUTPUT record.`);
         if (this.stopped === 'max-charge') parts.push('Stopped at the maximum cost per run you set.');
-        if (this.stopped === 'free-plan') parts.push(mode === 'free-sample' ? freeSampleNote(def) : freePlanNote());
+        if (cutByFreeLimit) {
+            const sharedByKeywords = compared.some((s) => s.callsPerKeyword !== Infinity);
+            parts.push(mode === 'free-sample' ? freeSampleNote(def, { sharedByKeywords }) : freePlanNote({ sharedByKeywords }));
+        }
         if (this.stopped === 'no-results') parts.push('Stopped early: the last inputs returned nothing. Check them (failedEntries in the OUTPUT record) and run again.');
 
         if (samplesSpent) {

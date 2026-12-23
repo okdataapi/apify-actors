@@ -8,7 +8,7 @@ Get Douyin (抖音, the Chinese TikTok) videos by keyword or from any account, t
 
 | You give | You get |
 | --- | --- |
-| Search keywords | Videos: text, plays, likes, comments, shares, saves, hashtags, author, time |
+| Search keywords | Videos: text, likes, comments, shares, saves, hashtags, author, time |
 | Account links or sec_uid | The account's videos, newest or most liked first, with the same fields |
 | Video links or IDs | Text, counts, author, music and hashtags of each video |
 | Video links or IDs for comments | Comments: text, likes, reply count, IP region, time |
@@ -21,6 +21,14 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Monitor competitors' and creators' accounts and how each video performs.
 - Collect comments under videos for customer feedback, objections and content ideas.
 - Send Douyin data to an AI agent, a spreadsheet or a dashboard on a schedule.
+
+## Several keywords in one run
+
+Give two or more keywords and each video comes back once, however many keywords found it. Its `matched_keywords` field lists every keyword that found it and its rank there (1 is the first result); `input` is the first of them in your list. Each keyword is searched to the same depth (**Max videos per keyword**), counting videos an earlier keyword already found, so the counts compare fairly and a keyword can add fewer new rows than that.
+
+The run also saves a keyword comparison in the key-value store record `KEYWORD_COMPARISON`: for each keyword, how many results it found and how many no other keyword found; for each pair of keywords, how many results both found and what share of each keyword's results that is.
+
+A run without your own okdata API key is a free sample (see Pricing); the keywords share it evenly, so each is searched as deep as the others.
 
 ## Sample result
 
@@ -136,6 +144,7 @@ Each row is one result. The default view of the Output tab shows posts; the same
 | --- | --- |
 | `kind` | What the row is: note, video, comment, trend, transcript… |
 | `input` | The keyword, link, ID or board of your input the row came from. |
+| `matched_keywords` | Keyword searches: every keyword that found the row, with its rank there (1 is the first result). `input` is the first of them in your list. |
 | `platform` | Platform of the row, where the Actor reads several. |
 | `id`, `url` | The item's ID and link on the platform. |
 | `type`, `title`, `text` | Format (video, image, article…), title where there is one, and the caption or body as plain text. |
@@ -149,7 +158,7 @@ Each row is one result. The default view of the Output tab shows posts; the same
 | `likes`, `replies`, `ip_location` | Likes, reply count and the region the platform shows next to it. |
 | `fetched_at` | When the row was fetched. |
 
-Each run also saves a summary in the key-value store record `OUTPUT`: results per input type, and the inputs that returned nothing with the reason.
+Each run also saves a summary in the key-value store record `OUTPUT`: results per input type, and the inputs that returned nothing with the reason. Runs with search keywords also save the keyword comparison in `KEYWORD_COMPARISON` (see "Several keywords in one run").
 
 ## Use it from code or an AI agent
 

@@ -1,5 +1,6 @@
 // Generates .actor/actor.json, input, dataset and output schemas from an Actor definition.
 import { FREE_PLAN_MAX_CALLS, FREE_PLAN_MAX_RESULTS, siteUrl, TRIAL_CREDIT } from '../shared/runner.js';
+import { hasKeywordSearch, KEYWORD_COMPARISON_KEY } from '../shared/keywords.js';
 
 /** Whether the Actors are priced per result on Apify. That needs per-event prices, which need Apify monetization
  *  (an owner step). Until then a run without the user's own key is a free sample on our capped key: shared/runner.js
@@ -9,6 +10,10 @@ export const PER_RESULT_PRICING = false;
 
 /** The Actors listed in the Apify Store; the others stay private, so READMEs link only these. */
 export const PUBLIC_ACTORS = ['xiaohongshu-scraper', 'bilibili-scraper', 'weibo-scraper', 'wechat-channels-scraper', 'china-social-media-scraper'];
+
+/** The Apify account an Actor lives in (its Store page and API path), unless its definition names another. */
+export const DEFAULT_ACCOUNT = 'okdata';
+export const accountOf = (def) => def.account ?? DEFAULT_ACCOUNT;
 
 const nullable = (type, description) => ({ type: [type, 'null'], description });
 
@@ -21,6 +26,7 @@ const ACCOUNT_REF = {
 export const ROW_FIELDS = {
     kind: { type: 'string', description: 'What the row is: note, video, post, article, comment, answer, trend or transcript.' },
     input: nullable('string', 'The entry of your input this row came from: the keyword, link, ID or board as you gave it.'),
+    matched_keywords: nullable('array', 'For keyword searches: every keyword of your input that found this item, with its rank under each (1 is the first result). An item several keywords found is one row.'),
     platform: nullable('string', 'Platform of the row, on Actors that read several platforms.'),
     id: nullable('string', 'ID of the item on the platform.'),
     url: nullable('string', 'Link to the item.'),
@@ -111,14 +117,18 @@ export const VIEWS = {
 };
 
 export function datasetSchema(def) {
+    const keywords = hasKeywordSearch(def);
     const views = {};
     def.views.forEach((name, i) => {
         const view = VIEWS[name];
+        const fields = keywords && name === 'posts'
+            ? { input: view.fields.input, matched_keywords: col('Matched keywords', 'array'), ...view.fields }
+            : view.fields;
         views[i === 0 ? 'overview' : name] = {
             title: i === 0 ? `Overview: ${view.title.toLowerCase()}` : view.title,
             description: view.description,
-            transformation: { fields: Object.keys(view.fields), ...(view.flatten.length ? { flatten: view.flatten } : {}) },
-            display: { component: 'table', properties: view.fields },
+            transformation: { fields: Object.keys(fields), ...(view.flatten.length ? { flatten: view.flatten } : {}) },
+            display: { component: 'table', properties: fields },
         };
     });
     return {
@@ -143,6 +153,14 @@ export function outputSchema(def) {
                 description: 'Results per input type, and the inputs that returned nothing with the reason.',
                 template: '{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT',
             },
+            ...(hasKeywordSearch(def) ? {
+                keywordComparison: {
+                    type: 'string',
+                    title: 'Keyword comparison',
+                    description: 'Per keyword: results found and results no other keyword found. Per pair of keywords: results both found.',
+                    template: `{{links.apiDefaultKeyValueStoreUrl}}/records/${KEYWORD_COMPARISON_KEY}`,
+                },
+            } : {}),
         },
     };
 }
@@ -210,6 +228,18 @@ export function actorJson(def) {
         defaultMemoryMbytes: 256,
         minMemoryMbytes: 128,
         maxMemoryMbytes: 1024,
+    };
+}
+
+/** Store settings for PUT /v2/acts/{id}: title, description, SEO title and description, Store categories.
+ *  `apify push` sets title and description only when it creates an Actor, so later changes need this. */
+export function storeSettings(def) {
+    return {
+        title: def.title,
+        description: def.description,
+        seoTitle: def.seoTitle,
+        seoDescription: def.seoDescription,
+        categories: def.categories ?? ['SOCIAL_MEDIA', 'DEVELOPER_TOOLS', 'AUTOMATION'],
     };
 }
 

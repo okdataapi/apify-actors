@@ -4,7 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildReadme } from '../scripts/readme.mjs';
-import { inputSchema, PER_RESULT_PRICING, PUBLIC_ACTORS } from '../scripts/schemas.mjs';
+import { datasetSchema, inputSchema, outputSchema, PER_RESULT_PRICING, PUBLIC_ACTORS, ROW_FIELDS } from '../scripts/schemas.mjs';
 
 const ACTORS = join(dirname(fileURLToPath(import.meta.url)), '..', 'actors');
 
@@ -111,4 +111,54 @@ test('the first screen says what the Actor returns and what it costs, before the
     }
     assert.match(buildReadme(demoDef(zh), [], [], { perResult: false }), /\*\*Cost:\*\* free to try\. Without an okdata API key, each run is a free sample of at most 20 results\./);
     assert.match(buildReadme(demoDef(zh), [], [], { perResult: true }), /\*\*Cost:\*\* priced per result, from \$0\.001 a row/);
+});
+
+// Keyword searches: the README, dataset view and output schema explain and link the keyword comparison.
+const kwDef = () => ({
+    ...demoDef(zh),
+    input: {
+        searchQueries: { title: 'Search keywords', type: 'array', description: 'Keywords.' },
+        maxPerQuery: { title: 'Max posts per keyword', type: 'integer', description: 'How many.' },
+    },
+    sections: [{ key: 'search', field: 'searchQueries', maxField: 'maxPerQuery', kind: 'post', event: 'search-post' }],
+});
+const plainDef = () => ({ ...demoDef(zh), sections: [{ key: 'comments', field: 'postUrls', kind: 'comment', event: 'post-comment' }] });
+
+test('a keyword search README explains matched_keywords and the KEYWORD_COMPARISON record', () => {
+    const md = buildReadme(kwDef(), [], [], { perResult: false });
+    const at = (s) => md.indexOf(s);
+    assert.ok(at('## Several keywords in one run') > at('## What you get'));
+    assert.ok(at('## Several keywords in one run') < at('## How to use'));
+    assert.match(md, /each post comes back once, however many keywords found it/);
+    assert.match(md, /\*\*Max posts per keyword\*\*/);
+    assert.match(md, /is a free sample \(see Pricing\); the keywords share it evenly/);
+    assert.ok(md.includes('免费试用时几个词平分额度'));
+    assert.ok(md.includes('| `matched_keywords` |'));
+    assert.ok(md.includes('`KEYWORD_COMPARISON`'));
+    assert.ok(md.includes('`matched_keywords` 写明它被哪几个关键词搜到'));
+    assert.ok(md.includes('KEYWORD_COMPARISON` 记录'));
+});
+
+test('a real keyword comparison, when given, is shown in the README', () => {
+    const sample = { actor: 'demo-scraper', comparisons: [{ keywords: ['露营装备', '户外装备'], pairs: [{ inBoth: 3 }] }] };
+    const md = buildReadme(kwDef(), [], [], { perResult: false, comparisonSample: sample });
+    assert.ok(md.includes('A real comparison from a test run'));
+    assert.ok(md.includes('"inBoth": 3'));
+});
+
+test('an Actor without keyword search says nothing about keyword comparisons', () => {
+    const md = buildReadme(plainDef(), [], [], { perResult: false });
+    assert.ok(!md.includes('Several keywords') && !md.includes('KEYWORD_COMPARISON') && !md.includes('matched_keywords'));
+});
+
+test('keyword Actors show matched keywords in the posts view and link the comparison in the output schema', () => {
+    const ds = datasetSchema({ ...kwDef(), views: ['posts'] });
+    assert.deepEqual(ds.views.overview.transformation.fields.slice(0, 2), ['input', 'matched_keywords']);
+    assert.equal(ds.views.overview.display.properties.matched_keywords.format, 'array');
+    assert.ok(ROW_FIELDS.matched_keywords);
+    const out = outputSchema(kwDef());
+    assert.equal(out.properties.keywordComparison.template, '{{links.apiDefaultKeyValueStoreUrl}}/records/KEYWORD_COMPARISON');
+
+    assert.ok(!datasetSchema({ ...plainDef(), views: ['posts'] }).views.overview.transformation.fields.includes('matched_keywords'));
+    assert.equal(outputSchema(plainDef()).properties.keywordComparison, undefined);
 });

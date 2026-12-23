@@ -4,12 +4,15 @@ Public social and content data from Chinese and global platforms as [Apify](http
 
 Every Actor reads its data through the [okdata](https://okdata.online/?src=apify-github) API and returns the same row shape: posts, comments, trends and transcripts keep the same field names on every platform.
 
+A keyword search with several keywords returns each item once, with `matched_keywords` (every keyword that found it and its rank there), and saves a comparison of the keywords in the run's key-value store record `KEYWORD_COMPARISON`: per keyword the results found and the results no other keyword found, per pair of keywords the results both found.
+
 ## Actors
 
 | Actor | What it returns |
 | --- | --- |
 | [xiaohongshu-scraper](actors/xiaohongshu-scraper) | Xiaohongshu (RedNote) notes by keyword or account, note details, comments |
 | [douyin-scraper](actors/douyin-scraper) | Douyin videos by keyword or account, video details, comments |
+| [douyin-keyword-search](actors/douyin-keyword-search) | Several Douyin keywords in one run: each video once, with the keywords that found it, and a keyword overlap comparison (in the `okdataapi` account) |
 | [wechat-official-account-articles](actors/wechat-official-account-articles) | Official Account article history, article search, full text, read counts |
 | [china-social-media-scraper](actors/china-social-media-scraper) | One keyword on Douyin, Xiaohongshu, Weibo, Bilibili, Kuaishou, WeChat and Zhihu |
 | [wechat-channels-scraper](actors/wechat-channels-scraper) | WeChat Channels videos by keyword or account, comments |
@@ -69,14 +72,20 @@ npm run test:sdk        # per-result charging with the real Apify SDK, offline
 npm run check-catalog   # every section against the live okdata catalog (free, no key)
 ```
 
-Deploy one Actor with the Apify CLI from its folder:
+### Deploy
+
+`scripts/push.mjs` builds the Actors you name, pushes them with the Apify CLI and reports each build. It reads the Apify API token from a file you pass, so the same command works for a personal account and an organization; the token decides where the Actors go. Each Actor goes only to the account in the `account` field of its `src/actor.js` (default `okdata`), because its README links there.
 
 ```bash
-cd actors/xiaohongshu-scraper
-apify push
+node scripts/push.mjs --token-file <file holding the account's Apify token> xiaohongshu-scraper douyin-scraper
+node scripts/push.mjs --token-file <file> --okdata-key-file <file holding the okdata key> --store-settings douyin-keyword-search
 ```
 
-The per-result mode reads okdata's key from the Actor's secret environment variable `OKDATA_API_KEY` (set it in Apify Console under Source > Environment variables). It runs only when every event the run may charge has a price, so an Actor without pricing never spends on its own key.
+- `--okdata-key-file` sets the secret environment variable `OKDATA_API_KEY` on an Actor that lacks it, and builds it once more, because a build keeps the environment variables it started with. Use it for new Actors.
+- `--store-settings` applies the title, description, SEO title, SEO description and Store categories from `src/actor.js`. Use it whenever one of them changed: the CLI sets the title and description only when it creates an Actor. Prices are never set by this script.
+- The token is never printed or put on a command line. Pushing never makes an Actor public: publishing is a separate step in Apify Console, and an account can publish five Actors in any 30 days.
+
+The per-result mode reads okdata's key from the Actor's secret environment variable `OKDATA_API_KEY`. It runs only when every event the run may charge has a price, so an Actor without pricing never spends on its own key.
 
 ## License
 

@@ -18,6 +18,13 @@
                 ],
                 "description": "The entry of your input this row came from: the keyword, link, ID or board as you gave it."
             },
+            "matched_keywords": {
+                "type": [
+                    "array",
+                    "null"
+                ],
+                "description": "For keyword searches: every keyword of your input that found this item, with its rank under each (1 is the first result). An item several keywords found is one row."
+            },
             "platform": {
                 "type": [
                     "string",
@@ -195,6 +202,7 @@
             "transformation": {
                 "fields": [
                     "input",
+                    "matched_keywords",
                     "title",
                     "text",
                     "author.name",
@@ -217,6 +225,10 @@
                     "input": {
                         "label": "Input",
                         "format": "text"
+                    },
+                    "matched_keywords": {
+                        "label": "Matched keywords",
+                        "format": "array"
                     },
                     "title": {
                         "label": "Title",

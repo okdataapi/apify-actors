@@ -23,7 +23,7 @@ export default {
     name: 'douyin-scraper',
     order: 2,
     title: 'Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login',
-    description: 'Scrape Douyin (抖音, Chinese TikTok) videos by keyword or account, video details and comments. No login, no cookies. Plays, likes, comments, shares, saves, hashtags and author for every video.',
+    description: 'Scrape Douyin (抖音, Chinese TikTok) videos by keyword or account, video details and comments. No login, no cookies. Likes, comments, shares, saves, hashtags and author for every video.',
     seoTitle: 'Douyin Scraper – Videos, Comments & Accounts (抖音)',
     seoDescription: 'Scrape Douyin (抖音) videos by keyword or account, video details and comments without login. Likes, comments, shares and more. Export JSON, CSV, Excel.',
     platformName: 'Douyin (抖音)',
@@ -198,7 +198,7 @@ export default {
             'Send Douyin data to an AI agent, a spreadsheet or a dashboard on a schedule.',
         ],
         returns: {
-            search: 'Videos: text, plays, likes, comments, shares, saves, hashtags, author, time',
+            search: 'Videos: text, likes, comments, shares, saves, hashtags, author, time',
             profile: 'The account\'s videos, newest or most liked first, with the same fields',
             detail: 'Text, counts, author, music and hashtags of each video',
             comments: 'Comments: text, likes, reply count, IP region, time',

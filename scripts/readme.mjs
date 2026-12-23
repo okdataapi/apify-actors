@@ -1,6 +1,7 @@
 // Generates each Actor's README.md (the Apify Store page) from its definition and a real sample.
 import { FREE_PLAN_MAX_CALLS, FREE_PLAN_MAX_RESULTS, siteUrl, TRIAL_CREDIT } from '../shared/runner.js';
-import { freePlanSentence, freeSampleSentence, PER_RESULT_PRICING, PUBLIC_ACTORS, VIEWS } from './schemas.mjs';
+import { hasKeywordSearch, isKeywordSection, KEYWORD_COMPARISON_KEY } from '../shared/keywords.js';
+import { accountOf, freePlanSentence, freeSampleSentence, PER_RESULT_PRICING, PUBLIC_ACTORS, VIEWS } from './schemas.mjs';
 
 const price = (usd) => `$${String(usd)}`;
 
@@ -75,6 +76,9 @@ function outputFields(def) {
     const lines = ['| Field | Meaning |', '| --- | --- |',
         '| `kind` | What the row is: note, video, comment, trend, transcript… |',
         '| `input` | The keyword, link, ID or board of your input the row came from. |'];
+    if (hasKeywordSearch(def)) {
+        lines.push('| `matched_keywords` | Keyword searches: every keyword that found the row, with its rank there (1 is the first result). `input` is the first of them in your list. |');
+    }
     if (def.views.length > 1 || def.multiPlatform) lines.push('| `platform` | Platform of the row, where the Actor reads several. |');
     for (const view of def.views) for (const [f, m] of FIELD_NOTES[view]) lines.push(`| ${f} | ${m} |`);
     lines.push('| `fetched_at` | When the row was fetched. |');
@@ -82,7 +86,38 @@ function outputFields(def) {
 }
 
 function relatedList(def, allDefs) {
-    return allDefs.filter((d) => d.name !== def.name && PUBLIC_ACTORS.includes(d.name)).map((d) => `- [${d.title}](https://apify.com/okdata/${d.name})`).join('\n');
+    return allDefs.filter((d) => d.name !== def.name && PUBLIC_ACTORS.includes(d.name)).map((d) => `- [${d.title}](https://apify.com/${accountOf(d)}/${d.name})`).join('\n');
+}
+
+// Searches with several keywords: each item once with matched_keywords, and the KEYWORD_COMPARISON record.
+function keywordSection(def, perResult, comparisonSample) {
+    const search = def.sections.find(isKeywordSection);
+    if (!search) return [];
+    const noun = search.kind ?? 'result';
+    const maxTitle = def.input[search.maxField]?.title;
+    const parts = [
+        '## Several keywords in one run',
+        `Give two or more keywords and each ${noun} comes back once${def.multiPlatform ? ' per platform' : ''}, however many keywords found it. `
+            + 'Its `matched_keywords` field lists every keyword that found it and its rank there (1 is the first result); `input` is the first of them in your list. '
+            + `Each keyword is searched to the same depth${maxTitle ? ` (**${maxTitle}**)` : ''}, counting ${noun}s an earlier keyword already found, so the counts compare fairly and a keyword can add fewer new rows than that.`,
+        `The run also saves a keyword comparison${def.multiPlatform ? ', one per platform,' : ''} in the key-value store record \`${KEYWORD_COMPARISON_KEY}\`: for each keyword, how many results it found and how many no other keyword found; for each pair of keywords, how many results both found and what share of each keyword's results that is.`,
+        perResult
+            ? 'On the Apify free plan, the keywords share the free-plan limit evenly, so each is searched as deep as the others.'
+            : 'A run without your own okdata API key is a free sample (see Pricing); the keywords share it evenly, so each is searched as deep as the others.',
+    ];
+    if (comparisonSample) {
+        parts.push('A real comparison from a test run:', `\`\`\`json\n${JSON.stringify(comparisonSample, null, 2)}\n\`\`\``);
+    }
+    return parts;
+}
+
+function zhKeywords(def, perResult) {
+    if (!hasKeywordSearch(def)) return [];
+    const freeShare = perResult ? 'Apify 免费版的条数上限由几个词平分' : '免费试用时几个词平分额度';
+    return [`一次填多个关键词时，同一条结果${def.multiPlatform ? '在每个平台' : ''}只返回一次：\`matched_keywords\` 写明它被哪几个关键词搜到、在每个词下排第几。`
+        + '每个词都搜到同样的深度，前面的词已经搜到的也算在内，所以几个词的数字可以直接比。'
+        + `运行结束还会在 \`${KEYWORD_COMPARISON_KEY}\` 记录里存一份关键词对比${def.multiPlatform ? '（每个平台一份）' : ''}：每个词搜到多少条、其中多少条只有这个词搜得到、每两个词重合多少条。`
+        + `${freeShare}，每个词搜得一样深。`];
 }
 
 // Optional Chinese section (readme.zh): an intro written for the Actor, then what a run costs: the free
@@ -104,6 +139,7 @@ function zhSection(def, perResult) {
         return [
             '## 中文说明',
             zh.intro,
+            ...zhKeywords(def, perResult),
             `不填 key 也能免费试用：每次运行最多返回 ${FREE_PLAN_MAX_RESULTS} 条${single}。`,
             ZH_HOW_TO,
             `要拿全部数据，把 okdata API key 填进 **okdata API key (optional)**：这次运行按 okdata 的按次价格从 okdata 余额扣费，没有条数上限。新账户第一次登录送 $0.20 试用额度：[okdata.online](${siteUrl(def)})。`,
@@ -112,6 +148,7 @@ function zhSection(def, perResult) {
     return [
         '## 中文说明',
         zh.intro,
+        ...zhKeywords(def, perResult),
         '按条计费，每条的价格（美元）：',
         names.map((n) => `- ${zh.events[n]}：${price(def.events[n].priceUsd)}`).join('\n'),
         ZH_HOW_TO,
@@ -150,7 +187,7 @@ function pricingSection(def, perResult) {
     ];
 }
 
-export function buildReadme(def, sample, allDefs, { perResult = PER_RESULT_PRICING } = {}) {
+export function buildReadme(def, sample, allDefs, { perResult = PER_RESULT_PRICING, comparisonSample = null } = {}) {
     const r = def.readme;
     const exampleInput = JSON.stringify(r.exampleInput, null, 2);
     const firstView = VIEWS[def.views[0]].title.toLowerCase();
@@ -165,6 +202,7 @@ export function buildReadme(def, sample, allDefs, { perResult = PER_RESULT_PRICI
         ...zhSection(def, perResult),
         '## What you can do with it',
         r.uses.map((u) => `- ${u}`).join('\n'),
+        ...keywordSection(def, perResult, comparisonSample),
     ];
     if (sample?.length) {
         parts.push('## Sample result', `A real row from a test run${r.sampleNote ? ` (${r.sampleNote})` : ''}. Names are hidden here; your results include them.`,
@@ -185,10 +223,11 @@ export function buildReadme(def, sample, allDefs, { perResult = PER_RESULT_PRICI
         '## Output',
         `Each row is one result. The default view of the Output tab shows ${firstView}; the same fields come back on every okdata Actor.`,
         outputFields(def),
-        'Each run also saves a summary in the key-value store record `OUTPUT`: results per input type, and the inputs that returned nothing with the reason.',
+        'Each run also saves a summary in the key-value store record `OUTPUT`: results per input type, and the inputs that returned nothing with the reason.'
+            + (hasKeywordSearch(def) ? ` Runs with search keywords also save the keyword comparison in \`${KEYWORD_COMPARISON_KEY}\` (see "Several keywords in one run").` : ''),
         '## Use it from code or an AI agent',
         `Run it through the Apify API and get the rows back in one call (replace \`<APIFY_TOKEN>\` with your Apify API token):`,
-        `\`\`\`bash\ncurl -X POST "https://api.apify.com/v2/acts/okdata~${def.name}/run-sync-get-dataset-items?token=<APIFY_TOKEN>" \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify(r.exampleInput)}'\n\`\`\``,
+        `\`\`\`bash\ncurl -X POST "https://api.apify.com/v2/acts/${accountOf(def)}~${def.name}/run-sync-get-dataset-items?token=<APIFY_TOKEN>" \\\n  -H 'Content-Type: application/json' \\\n  -d '${JSON.stringify(r.exampleInput)}'\n\`\`\``,
         'AI agents can call it as a tool through the Apify MCP server (`https://mcp.apify.com`), or from Python and JavaScript with the Apify client libraries.',
         '## FAQ',
         [...(r.faq ?? []), ...commonFaq(perResult)].map(([q, a]) => `**${q}**\n\n${a}`).join('\n\n'),

@@ -66,8 +66,8 @@ async function loadDef(name) {
     return mod.default;
 }
 
-function readSample(name) {
-    const path = join(ACTORS, name, 'sample.json');
+function readSample(name, file = 'sample.json') {
+    const path = join(ACTORS, name, file);
     return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
 }
 
@@ -91,6 +91,7 @@ for (const def of sorted) {
     writeFileSync(join(dir, 'Dockerfile'), DOCKERFILE);
     writeFileSync(join(dir, '.actorignore'), ACTORIGNORE);
     writeFileSync(join(dir, 'src', 'main.js'), MAIN_JS);
-    writeFileSync(join(dir, 'README.md'), buildReadme(def, readSample(def.name), sorted));
+    const comparisonSample = readSample(def.name, 'sample-comparison.json');
+    writeFileSync(join(dir, 'README.md'), buildReadme(def, readSample(def.name), sorted, { comparisonSample }));
     console.log(`built ${def.name}`);
 }

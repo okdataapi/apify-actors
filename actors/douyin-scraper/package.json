@@ -2,7 +2,7 @@
     "name": "douyin-scraper",
     "version": "1.0.0",
     "private": true,
-    "description": "Scrape Douyin (抖音, Chinese TikTok) videos by keyword or account, video details and comments. No login, no cookies. Plays, likes, comments, shares, saves, hashtags and author for every video.",
+    "description": "Scrape Douyin (抖音, Chinese TikTok) videos by keyword or account, video details and comments. No login, no cookies. Likes, comments, shares, saves, hashtags and author for every video.",
     "type": "module",
     "engines": {
         "node": ">=20"
