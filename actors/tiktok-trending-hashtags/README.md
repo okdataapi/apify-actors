@@ -2,6 +2,14 @@
 
 Get the hashtags rising on TikTok right now, country by country, from TikTok's own trend board: rank, the hashtag, its views in the period, and in `ext` the video count and the day-by-day interest curve. Pick 7, 30 or 90 days and narrow to one industry.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Countries | Hashtags: rank, name, views in the period (heat), link, video count and interest curve in ext |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## What you can do with it
@@ -9,12 +17,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Spot rising hashtags early for content and ad campaigns, per market.
 - Compare trends across the US, UK, Europe, Southeast Asia, Latin America and the Middle East.
 - Track an industry's top hashtags (beauty, food, games…) week by week with Apify Schedules.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Countries | Hashtags: rank, name, views in the period (heat), link, video count and interest curve in ext |
 
 ## Sample result
 

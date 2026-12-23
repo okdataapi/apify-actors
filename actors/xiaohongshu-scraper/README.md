@@ -2,6 +2,17 @@
 
 Get Xiaohongshu (RedNote, 小红书) notes by keyword or from any account, the full detail of notes you already have, and their comments. No Xiaohongshu account, no cookies, no browser: paste keywords or links and click Start.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results (at most 3 note details). With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Search keywords | Notes: title, text, likes, saves, comments, shares, images, hashtags, author, time |
+| Account links or user IDs | The account's notes, newest first, with the same fields |
+| Note links or IDs | Full text, all images and every count of each note |
+| Note links or IDs for comments | Comments: text, likes, reply count, IP region, time |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## 中文说明
@@ -20,15 +31,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Track a competitor's or a creator's notes and how each one performs.
 - Collect comments under your own or a competitor's notes for feedback and FAQ ideas.
 - Feed RedNote notes into an AI agent, a spreadsheet or a dashboard on a schedule.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Search keywords | Notes: title, text, likes, saves, comments, shares, images, hashtags, author, time |
-| Account links or user IDs | The account's notes, newest first, with the same fields |
-| Note links or IDs | Full text, all images and every count of each note |
-| Note links or IDs for comments | Comments: text, likes, reply count, IP region, time |
 
 ## Sample result
 

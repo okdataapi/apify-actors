@@ -2,6 +2,14 @@
 
 Export the featured comments (精选留言) under WeChat Official Account (微信公众号) articles: what readers say, likes, reply counts, pinned comments, the IP region and the time. Paste article links and click Start; no QR login.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Article links | Featured comments: text, likes, reply count, IP region, time, commenter |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## What you can do with it
@@ -9,12 +17,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Read reader reactions to your own or competitors' articles.
 - Find questions and objections to answer in your next article.
 - Feed comments into sentiment analysis or an AI summary.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Article links | Featured comments: text, likes, reply count, IP region, time, commenter |
 
 ## How to use
 

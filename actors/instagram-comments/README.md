@@ -2,6 +2,14 @@
 
 Export the comments on any public Instagram post or reel, newest first: what people say, likes on each comment and the time. Paste links and click Start; no Instagram account or cookies.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Post or reel links | Comments: text, likes, time, commenter |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## What you can do with it
@@ -9,12 +17,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Read audience reactions to your own, a competitor's or an influencer's posts.
 - Collect questions and objections under product posts and reels.
 - Feed comments into sentiment analysis or an AI summary.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Post or reel links | Comments: text, likes, time, commenter |
 
 ## Sample result
 

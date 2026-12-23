@@ -2,6 +2,14 @@
 
 Paste Douyin 抖音, Xiaohongshu 小红书 (RedNote), Kuaishou 快手 or Bilibili B站 video links and get what is said in each video as text: the whole transcript plus timed segments. Mandarin speech is transcribed from the video's sound; Bilibili videos use their subtitles when they have them.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results (at most 3 transcripts). With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Video links or IDs | The transcript: full text, language and timed segments |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## What you can do with it
@@ -10,12 +18,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Build scripts, hooks and talking points from top-performing short videos.
 - Feed video content into AI agents, RAG and research notes.
 - Make subtitles: every segment has start and end times in seconds.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Video links or IDs | The transcript: full text, language and timed segments |
 
 ## Sample result
 

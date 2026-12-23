@@ -119,6 +119,15 @@ function zhSection(def, perResult) {
     ];
 }
 
+// One line under the intro on what a run costs, so the price is on the first screen of the Store page.
+function costLine(def, perResult) {
+    if (!perResult) {
+        return `**Cost:** free to try. ${freeSampleSentence(def)} With your own okdata API key you get everything you ask for, billed to your okdata balance per call; ${TRIAL_CREDIT}.`;
+    }
+    const lowest = Math.min(...Object.values(def.events).map((e) => e.priceUsd));
+    return `**Cost:** priced per result, from ${price(lowest)} a row, with no Apify compute charge on top. See [Pricing](#pricing) for each type.`;
+}
+
 function pricingSection(def, perResult) {
     if (!perResult) {
         return [
@@ -145,15 +154,17 @@ export function buildReadme(def, sample, allDefs, { perResult = PER_RESULT_PRICI
     const r = def.readme;
     const exampleInput = JSON.stringify(r.exampleInput, null, 2);
     const firstView = VIEWS[def.views[0]].title.toLowerCase();
+    // The first screen answers what the Actor does, what it returns and what it costs (Apify's README advice, 12-23).
     const parts = [
         `# ${def.title}`,
         r.intro,
+        costLine(def, perResult),
+        '## What you get',
+        getTable(def, perResult),
         `Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.`,
         ...zhSection(def, perResult),
         '## What you can do with it',
         r.uses.map((u) => `- ${u}`).join('\n'),
-        '## What you get',
-        getTable(def, perResult),
     ];
     if (sample?.length) {
         parts.push('## Sample result', `A real row from a test run${r.sampleNote ? ` (${r.sampleNote})` : ''}. Names are hidden here; your results include them.`,

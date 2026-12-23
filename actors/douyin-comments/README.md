@@ -2,6 +2,14 @@
 
 Export the comments on any Douyin (抖音) video, hottest first: what people say, likes on each comment, reply counts, the IP region and the time. Paste video links or the share text from the app and click Start; no account or cookies.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Video links or IDs | Comments: text, likes, reply count, IP region, time, commenter |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## What you can do with it
@@ -9,12 +17,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Read buyer questions and objections under product videos.
 - Measure reactions to your own or a competitor's videos and live-commerce clips.
 - Feed comments into sentiment analysis, topic clustering or an AI summary.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Video links or IDs | Comments: text, likes, reply count, IP region, time, commenter |
 
 ## Sample result
 

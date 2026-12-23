@@ -2,6 +2,14 @@
 
 Get what is trending on X (Twitter) right now, worldwide or for any country: each topic with its rank and, where X shows it, the post volume. No X account and no X API key.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Countries | Trends: rank, topic, volume (heat), link |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## What you can do with it
@@ -9,12 +17,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Watch breaking topics in your markets and react early.
 - Keep a history of trends with Apify Schedules (for example every hour).
 - Compare what trends in the US, UK, Japan, India and elsewhere.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Countries | Trends: rank, topic, volume (heat), link |
 
 ## Sample result
 

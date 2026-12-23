@@ -2,14 +2,7 @@
 
 Get WeChat Official Account (微信公众号) articles without a QR login: the article history of any account, articles from WeChat Search by keyword, the full text of articles from their links, and their read counts.
 
-Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
-
-## What you can do with it
-
-- Archive or monitor what competitors and industry media publish on WeChat.
-- Find articles about a brand, product or topic across all Official Accounts.
-- Turn articles into plain text for AI summaries, RAG or translation.
-- Track reads, likes and shares of your own or others' articles over time.
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results (at most 3 full texts or read counts). With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
 
 ## What you get
 
@@ -19,6 +12,15 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 | Search keywords | Articles: title, summary, account name, time, link |
 | Article links for full text | Full text as plain text, account, time |
 | Article links for read counts | Reads, likes, 在看, shares, saves and comment count |
+
+Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
+
+## What you can do with it
+
+- Archive or monitor what competitors and industry media publish on WeChat.
+- Find articles about a brand, product or topic across all Official Accounts.
+- Turn articles into plain text for AI summaries, RAG or translation.
+- Track reads, likes and shares of your own or others' articles over time.
 
 ## Sample result
 

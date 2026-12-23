@@ -2,6 +2,17 @@
 
 Get Weibo (微博) posts by keyword or from any user, the hot search boards (热搜榜) with rank and heat, and the comments under posts. No Weibo account, no cookies: paste keywords, profile links or post links and click Start.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Search keywords | Posts: text, reposts, comments, likes, pictures, topics, author, time |
+| Hot search boards | Board entries: rank, topic, heat, link |
+| User links or IDs | The user's posts and reposts, newest first |
+| Post links or IDs for comments | Comments: text, likes, reply count, IP region, time |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## 中文说明
@@ -20,15 +31,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Track the hot search list (热搜) every hour with Apify Schedules.
 - Follow KOLs, media and official accounts and how their posts perform.
 - Collect comments for public sentiment and feedback.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Search keywords | Posts: text, reposts, comments, likes, pictures, topics, author, time |
-| Hot search boards | Board entries: rank, topic, heat, link |
-| User links or IDs | The user's posts and reposts, newest first |
-| Post links or IDs for comments | Comments: text, likes, reply count, IP region, time |
 
 ## Sample result
 

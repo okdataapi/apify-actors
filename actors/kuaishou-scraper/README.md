@@ -2,14 +2,7 @@
 
 Get Kuaishou (快手) videos by keyword or from any account, and the comments under them. No Kuaishou account, no cookies, no browser: paste keywords, user IDs or video links and click Start.
 
-Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
-
-## What you can do with it
-
-- Research products, brands and trends in Kuaishou's lower-tier-city audience.
-- Monitor competitor and creator accounts and how each video performs.
-- Collect comments for customer feedback and content ideas.
-- Track Kuaishou next to Douyin with the same fields.
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
 
 ## What you get
 
@@ -18,6 +11,15 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 | Search keywords | Videos: caption, plays, likes, comments, shares, author, time |
 | User IDs | The account's videos, newest or most popular first |
 | Video links or IDs for comments | Comments: text, likes, IP region, time |
+
+Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
+
+## What you can do with it
+
+- Research products, brands and trends in Kuaishou's lower-tier-city audience.
+- Monitor competitor and creator accounts and how each video performs.
+- Collect comments for customer feedback and content ideas.
+- Track Kuaishou next to Douyin with the same fields.
 
 ## Sample result
 

@@ -101,3 +101,14 @@ test('More okdata Actors links only the public ones, never itself', async () => 
     const linked = [...md.matchAll(/https:\/\/apify\.com\/okdata\/([a-z0-9-]+)/g)].map((m) => m[1]);
     assert.deepEqual([...new Set(linked)].sort(), PUBLIC_ACTORS.filter((n) => n !== def.name).sort());
 });
+
+test('the first screen says what the Actor returns and what it costs, before the Chinese section', () => {
+    for (const perResult of [false, true]) {
+        const md = buildReadme(demoDef(zh), [], [], { perResult });
+        const at = (x) => md.indexOf(x);
+        assert.ok(at('**Cost:**') > at('Intro in English.'), `cost line after the intro (perResult ${perResult})`);
+        assert.ok(at('## What you get') > at('**Cost:**') && at('## What you get') < at('## 中文说明'), `what you get on the first screen (perResult ${perResult})`);
+    }
+    assert.match(buildReadme(demoDef(zh), [], [], { perResult: false }), /\*\*Cost:\*\* free to try\. Without an okdata API key, each run is a free sample of at most 20 results\./);
+    assert.match(buildReadme(demoDef(zh), [], [], { perResult: true }), /\*\*Cost:\*\* priced per result, from \$0\.001 a row/);
+});

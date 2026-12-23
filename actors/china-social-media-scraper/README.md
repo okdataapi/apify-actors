@@ -2,6 +2,20 @@
 
 Search one keyword on Douyin 抖音, Xiaohongshu 小红书 (RedNote), Weibo 微博, Bilibili B站, Kuaishou 快手, WeChat 微信 and Zhihu 知乎 in a single run, and get every result in the same shape: text, link, likes, comments, shares, author and time, with a `platform` column. No logins, no cookies.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Search keywords | Douyin videos |
+| Search keywords | Xiaohongshu notes |
+| Search keywords | Weibo posts |
+| Search keywords | Bilibili videos |
+| Search keywords | Kuaishou videos |
+| Search keywords | WeChat articles and Channels videos |
+| Search keywords | Zhihu answers and articles |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## 中文说明
@@ -20,18 +34,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Compare where a topic is hottest: Douyin videos, RedNote notes, Weibo posts, Bilibili videos, WeChat articles.
 - Feed cross-platform social listening into a dashboard, a spreadsheet or an AI summary.
 - Find creators and content to work with on each platform.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Search keywords | Douyin videos |
-| Search keywords | Xiaohongshu notes |
-| Search keywords | Weibo posts |
-| Search keywords | Bilibili videos |
-| Search keywords | Kuaishou videos |
-| Search keywords | WeChat articles and Channels videos |
-| Search keywords | Zhihu answers and articles |
 
 ## Sample result
 

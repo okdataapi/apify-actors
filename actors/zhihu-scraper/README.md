@@ -2,6 +2,15 @@
 
 Get Zhihu (知乎) answers and articles by keyword, and every answer to the questions you choose, with full text, upvotes, comments and saves. No Zhihu account, no cookies: paste keywords or question links and click Start.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Search keywords | Answers and articles: title (the question), full text, upvotes, comments, saves, author, time |
+| Question links or IDs | Every answer: full text, upvotes, comments, saves, author and their followers, time |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## What you can do with it
@@ -10,13 +19,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Collect expert answers on a topic for AI summaries, RAG or reports.
 - Track the questions in your category and the answers that rank first.
 - Find writers and experts in a niche.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Search keywords | Answers and articles: title (the question), full text, upvotes, comments, saves, author, time |
-| Question links or IDs | Every answer: full text, upvotes, comments, saves, author and their followers, time |
 
 ## Sample result
 

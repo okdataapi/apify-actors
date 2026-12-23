@@ -2,6 +2,14 @@
 
 Get the Douyin (抖音) hot search list (热搜榜) and the other Douyin boards as they are now: rising hotspots, most searched words, entertainment, society, seeding (products and brands) and challenges, each entry with its rank and heat.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Boards | Board entries: rank, topic, heat, link |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## What you can do with it
@@ -9,12 +17,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Know what China is watching and searching today, and plan content around it.
 - Keep an hourly history of Douyin trends with Apify Schedules.
 - Spot products and brands rising on the seeding board (种草榜).
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Boards | Board entries: rank, topic, heat, link |
 
 ## Sample result
 

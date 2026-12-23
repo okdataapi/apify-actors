@@ -2,14 +2,7 @@
 
 Get Douyin (抖音, the Chinese TikTok) videos by keyword or from any account, the detail of videos you already have, and their comments. No Douyin account, no cookies, no browser: paste keywords, links or share texts and click Start.
 
-Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
-
-## What you can do with it
-
-- Research what sells and trends on Douyin for a product, brand or category, ranked by likes and shares.
-- Monitor competitors' and creators' accounts and how each video performs.
-- Collect comments under videos for customer feedback, objections and content ideas.
-- Send Douyin data to an AI agent, a spreadsheet or a dashboard on a schedule.
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results (at most 3 video details). With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
 
 ## What you get
 
@@ -19,6 +12,15 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 | Account links or sec_uid | The account's videos, newest or most liked first, with the same fields |
 | Video links or IDs | Text, counts, author, music and hashtags of each video |
 | Video links or IDs for comments | Comments: text, likes, reply count, IP region, time |
+
+Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
+
+## What you can do with it
+
+- Research what sells and trends on Douyin for a product, brand or category, ranked by likes and shares.
+- Monitor competitors' and creators' accounts and how each video performs.
+- Collect comments under videos for customer feedback, objections and content ideas.
+- Send Douyin data to an AI agent, a spreadsheet or a dashboard on a schedule.
 
 ## Sample result
 

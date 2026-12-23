@@ -2,6 +2,16 @@
 
 Get Bilibili (B站, 哔哩哔哩) videos by keyword or from any uploader, and the comments under them. No Bilibili account, no cookies: paste keywords, space links or video links and click Start.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Search keywords | Videos: title, description, views, likes, danmaku, comments, author, time |
+| Uploader links or IDs | The uploader's videos, newest, most viewed or most favorited first |
+| Video links or BV IDs for comments | Comments: text, likes, reply count, IP region, time |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## 中文说明
@@ -20,14 +30,6 @@ B站视频和 UP 主作品的数据，可以用 okdata 社媒数据 API 的这�
 - Track uploaders and how each of their videos does: views, likes, coins, favorites, danmaku.
 - Collect comments for feedback, sentiment and FAQ ideas.
 - Find tutorials and reviews in a niche, filtered by date and length.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Search keywords | Videos: title, description, views, likes, danmaku, comments, author, time |
-| Uploader links or IDs | The uploader's videos, newest, most viewed or most favorited first |
-| Video links or BV IDs for comments | Comments: text, likes, reply count, IP region, time |
 
 ## Sample result
 

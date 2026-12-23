@@ -2,6 +2,16 @@
 
 Get WeChat Channels (微信视频号) videos by keyword or from any account, and the comments under them. No QR login, no cookies, no phone: paste keywords, account names or video links and click Start.
 
+**Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
+
+## What you get
+
+| You give | You get |
+| --- | --- |
+| Search keywords | Videos: description, account name, time, length, cover, link |
+| Channels accounts | Videos: description, time, likes, comments, shares, saves, length |
+| Video IDs or links for comments | Comments: text, likes, reply count, IP region, time |
+
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
 ## 中文说明
@@ -20,14 +30,6 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 - Monitor competitors' and creators' Channels accounts and how each video does.
 - Collect comments for customer feedback and content ideas.
 - Track Channels next to Douyin and Xiaohongshu with the same fields.
-
-## What you get
-
-| You give | You get |
-| --- | --- |
-| Search keywords | Videos: description, account name, time, length, cover, link |
-| Channels accounts | Videos: description, time, likes, comments, shares, saves, length |
-| Video IDs or links for comments | Comments: text, likes, reply count, IP region, time |
 
 ## Sample result
 
