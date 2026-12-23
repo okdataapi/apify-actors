@@ -1,6 +1,6 @@
 # Douyin 抖音 Keyword Search – Multi-Keyword, Deduped, No Login
 
-Search several Douyin (抖音, the Chinese TikTok) keywords in one run and get each video once, with every keyword that found it and its rank under each. The run also works out, for every keyword, how many videos it found and how many only it found, and how much each pair of keywords overlaps. So you can see whether 露营装备 (camping gear) and 户外装备 (outdoor gear) reach the same videos. No Douyin account, no cookies, no browser.
+Find out which Douyin (抖音, the Chinese TikTok) keywords reach the same videos and which bring in videos no other keyword finds, before you pick keywords for content, search or ads. Give two or more keywords: each video comes back once, with every keyword that found it and its rank under each, and the run saves a comparison of how many videos each keyword found, how many only it found and how much each pair overlaps. In a test run on December 23, 2026, 露营装备 (camping gear) and 户外装备 (outdoor gear) shared just 1 of their first 7 videos. No Douyin account, no cookies, no browser.
 
 **Cost:** free to try. Without an okdata API key, each run is a free sample of at most 20 results. With your own okdata API key you get everything you ask for, billed to your okdata balance per call; new okdata accounts get $0.20 of trial credit.
 
@@ -14,7 +14,7 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 
 ## 中文说明
 
-一次搜多个抖音关键词、看清它们重合多少，可以用 okdata 社媒数据 API 的这个抖音关键词搜索 Actor：不用登录抖音，不用 Cookie。比如填「露营装备」和「户外装备」，每个词各搜前 20 条视频：两个词都搜到的视频只出现一次，结果里能直接看出两个词搜到的有多少是同一批视频、哪个词带来的独有视频更多，选词、做内容和投放时心里有数。排序、发布时间和视频时长的筛选跟抖音搜索一样。
+选抖音关键词之前，先看看几个词搜到的是不是同一批视频：可以用 okdata 社媒数据 API 的这个抖音关键词搜索 Actor，一次填多个关键词，同一条视频只出现一次，还能看出哪个词带来的独有视频更多。12 月 23 日实测，「露营装备」和「户外装备」各搜前 7 条，只有 1 条是同一个视频：两个看着差不多的词，搜到的几乎是两批视频。不用登录抖音，不用 Cookie；排序、发布时间和视频时长的筛选跟抖音搜索一样。
 
 一次填多个关键词时，同一条结果只返回一次：`matched_keywords` 写明它被哪几个关键词搜到、在每个词下排第几。每个词都搜到同样的深度，前面的词已经搜到的也算在内，所以几个词的数字可以直接比。运行结束还会在 `KEYWORD_COMPARISON` 记录里存一份关键词对比：每个词搜到多少条、其中多少条只有这个词搜得到、每两个词重合多少条。免费试用时几个词平分额度，每个词搜得一样深。
 

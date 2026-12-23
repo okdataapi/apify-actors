@@ -76,9 +76,9 @@ export default {
         },
     ],
     readme: {
-        intro: 'Search several Douyin (抖音, the Chinese TikTok) keywords in one run and get each video once, with every keyword that found it and its rank under each. The run also works out, for every keyword, how many videos it found and how many only it found, and how much each pair of keywords overlaps. So you can see whether 露营装备 (camping gear) and 户外装备 (outdoor gear) reach the same videos. No Douyin account, no cookies, no browser.',
+        intro: 'Find out which Douyin (抖音, the Chinese TikTok) keywords reach the same videos and which bring in videos no other keyword finds, before you pick keywords for content, search or ads. Give two or more keywords: each video comes back once, with every keyword that found it and its rank under each, and the run saves a comparison of how many videos each keyword found, how many only it found and how much each pair overlaps. In a test run on December 23, 2026, 露营装备 (camping gear) and 户外装备 (outdoor gear) shared just 1 of their first 7 videos. No Douyin account, no cookies, no browser.',
         zh: {
-            intro: '一次搜多个抖音关键词、看清它们重合多少，可以用 okdata 社媒数据 API 的这个抖音关键词搜索 Actor：不用登录抖音，不用 Cookie。比如填「露营装备」和「户外装备」，每个词各搜前 20 条视频：两个词都搜到的视频只出现一次，结果里能直接看出两个词搜到的有多少是同一批视频、哪个词带来的独有视频更多，选词、做内容和投放时心里有数。排序、发布时间和视频时长的筛选跟抖音搜索一样。',
+            intro: '选抖音关键词之前，先看看几个词搜到的是不是同一批视频：可以用 okdata 社媒数据 API 的这个抖音关键词搜索 Actor，一次填多个关键词，同一条视频只出现一次，还能看出哪个词带来的独有视频更多。12 月 23 日实测，「露营装备」和「户外装备」各搜前 7 条，只有 1 条是同一个视频：两个看着差不多的词，搜到的几乎是两批视频。不用登录抖音，不用 Cookie；排序、发布时间和视频时长的筛选跟抖音搜索一样。',
             events: { 'search-video': '关键词搜到的视频（几个词都搜到的同一条视频只算一次）' },
         },
         uses: [
