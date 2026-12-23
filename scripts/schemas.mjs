@@ -9,7 +9,8 @@ import { hasKeywordSearch, KEYWORD_COMPARISON_KEY } from '../shared/keywords.js'
 export const PER_RESULT_PRICING = false;
 
 /** The Actors listed in the Apify Store; the others stay private, so READMEs link only these. */
-export const PUBLIC_ACTORS = ['xiaohongshu-scraper', 'bilibili-scraper', 'weibo-scraper', 'wechat-channels-scraper', 'china-social-media-scraper'];
+// Public on Apify; each README's 'More okdata Actors' links to the others. douyin-keyword-search went public on 12-23 (organization okdataapi).
+export const PUBLIC_ACTORS = ['xiaohongshu-scraper', 'bilibili-scraper', 'weibo-scraper', 'wechat-channels-scraper', 'china-social-media-scraper', 'douyin-keyword-search'];
 
 /** The Apify account an Actor lives in (its Store page and API path), unless its definition names another. */
 export const DEFAULT_ACCOUNT = 'okdata';

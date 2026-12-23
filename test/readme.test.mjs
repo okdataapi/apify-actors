@@ -4,7 +4,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildReadme } from '../scripts/readme.mjs';
-import { datasetSchema, inputSchema, outputSchema, PER_RESULT_PRICING, PUBLIC_ACTORS, ROW_FIELDS } from '../scripts/schemas.mjs';
+import { accountOf, datasetSchema, inputSchema, outputSchema, PER_RESULT_PRICING, PUBLIC_ACTORS, ROW_FIELDS } from '../scripts/schemas.mjs';
 
 const ACTORS = join(dirname(fileURLToPath(import.meta.url)), '..', 'actors');
 
@@ -98,7 +98,9 @@ test('More okdata Actors links only the public ones, never itself', async () => 
     const defs = await Promise.all(names.map(async (n) => (await import(pathToFileURL(join(ACTORS, n, 'src', 'actor.js')).href)).default));
     const def = defs.find((d) => d.name === 'xiaohongshu-scraper');
     const md = buildReadme(def, [], defs);
-    const linked = [...md.matchAll(/https:\/\/apify\.com\/okdata\/([a-z0-9-]+)/g)].map((m) => m[1]);
+    // Actors live under more than one account (okdata, and the organization okdataapi since 12-23).
+    const accounts = [...new Set(defs.map(accountOf))].join('|');
+    const linked = [...md.matchAll(new RegExp(`https://apify\\.com/(?:${accounts})/([a-z0-9-]+)`, 'g'))].map((m) => m[1]);
     assert.deepEqual([...new Set(linked)].sort(), PUBLIC_ACTORS.filter((n) => n !== def.name).sort());
 });
 
