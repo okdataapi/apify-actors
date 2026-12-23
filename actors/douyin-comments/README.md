@@ -160,4 +160,4 @@ Public posts, comments and counts as the platform shows them. It does not return
 
 ---
 
-Built by [okdata](https://okdata.online/?src=apify-douyin-comments): public social and content data from 60+ platforms through one API key.
+Built by [okdata](https://okdata.online/?src=apify-douyin-comments): public social and content data from 130+ platforms through one API key.

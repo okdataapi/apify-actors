@@ -184,7 +184,7 @@ export function buildReadme(def, sample, allDefs, { perResult = PER_RESULT_PRICI
         '## More okdata Actors',
         relatedList(def, allDefs),
         '---',
-        `Built by [okdata](${siteUrl(def)}): public social and content data from 60+ platforms through one API key.`,
+        `Built by [okdata](${siteUrl(def)}): public social and content data from 130+ platforms through one API key.`,
     );
     return `${parts.filter(Boolean).join('\n\n')}\n`;
 }
