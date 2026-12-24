@@ -14,6 +14,18 @@ Get Kuaishou (快手) videos by keyword or from any account, and the comments un
 
 Results come as rows in a dataset: open them in the Output tab, download them as JSON, CSV, Excel or HTML, or read them through the Apify API. Every row carries the input it came from, so one run can cover many keywords or links.
 
+## 中文说明
+
+批量获取快手视频数据，可以用 okdata 社媒数据 API 的这个快手 Actor：不用登录快手，不用 Cookie，也不用开浏览器。一次可以填多个关键词（按综合、最新或最多点赞排序，也可以限定发布时间和视频时长）、多个用户 ID（作品按最新或最热排），或者一批视频链接拿评论。每条视频带文案、播放数、点赞数、评论数、分享数、作者和发布时间，每条评论带点赞数、IP 属地和时间。用户 ID 是一串数字，不是快手号，关键词搜索结果里的 author.id 就是。
+
+一次填多个关键词时，同一条结果只返回一次：`matched_keywords` 写明它被哪几个关键词搜到、在每个词下排第几。每个词都搜到同样的深度，前面的词已经搜到的也算在内，所以几个词的数字可以直接比。运行结束还会在 `KEYWORD_COMPARISON` 记录里存一份关键词对比：每个词搜到多少条、其中多少条只有这个词搜得到、每两个词重合多少条。免费试用时几个词平分额度，每个词搜得一样深。
+
+不填 key 也能免费试用：每次运行最多返回 20 条。
+
+怎么用：在 Input 里填关键词、链接或 ID（一行一个），设好每项要几条，点 Start。结果在 Output 里，可以下载 JSON、CSV 或 Excel，也可以用 Apify API 取；用 Apify 的 Schedules 可以每天或每小时定时跑。
+
+要拿全部数据，把 okdata API key 填进 **okdata API key (optional)**：这次运行按 okdata 的按次价格从 okdata 余额扣费，没有条数上限。新账户第一次登录送 $0.20 试用额度：[okdata.online](https://okdata.online/?src=apify-kuaishou-scraper)。
+
 ## What you can do with it
 
 - Research products, brands and trends in Kuaishou's lower-tier-city audience.
@@ -142,7 +154,7 @@ Each run also saves a summary in the key-value store record `OUTPUT`: results pe
 Run it through the Apify API and get the rows back in one call (replace `<APIFY_TOKEN>` with your Apify API token):
 
 ```bash
-curl -X POST "https://api.apify.com/v2/acts/okdata~kuaishou-scraper/run-sync-get-dataset-items?token=<APIFY_TOKEN>" \
+curl -X POST "https://api.apify.com/v2/acts/okdataapi~kuaishou-scraper/run-sync-get-dataset-items?token=<APIFY_TOKEN>" \
   -H 'Content-Type: application/json' \
   -d '{"searchQueries":["露营装备"],"sort":"popular","maxVideosPerQuery":20}'
 ```
@@ -178,10 +190,13 @@ Public posts, comments and counts as the platform shows them. It does not return
 ## More okdata Actors
 
 - [Xiaohongshu (RedNote) 小红书 Scraper – Notes, Comments, No Login](https://apify.com/okdata/xiaohongshu-scraper)
+- [Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login](https://apify.com/okdataapi/douyin-scraper)
+- [WeChat Official Account 公众号 Scraper – Articles, Reads](https://apify.com/okdataapi/wechat-official-account-articles)
 - [China Social Media Scraper – Douyin, RedNote, Weibo, WeChat](https://apify.com/okdata/china-social-media-scraper)
 - [WeChat Channels 视频号 Scraper – Videos, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
 - [Bilibili B站 Scraper – Videos, Uploaders, Comments, No Login](https://apify.com/okdata/bilibili-scraper)
 - [Weibo 微博 Scraper – Posts, Hot Search 热搜, Comments, No Login](https://apify.com/okdata/weibo-scraper)
+- [Douyin 抖音 Hot Search 热搜榜 Scraper – Trending Topics](https://apify.com/okdataapi/douyin-hot-search)
 - [Douyin 抖音 Keyword Search – Multi-Keyword, Deduped, No Login](https://apify.com/okdataapi/douyin-keyword-search)
 
 ---

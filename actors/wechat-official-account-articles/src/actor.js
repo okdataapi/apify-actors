@@ -11,6 +11,7 @@ const articleUrlOrThrow = (entry) => {
 
 export default {
     name: 'wechat-official-account-articles',
+    account: 'okdataapi',
     order: 3,
     title: 'WeChat Official Account 公众号 Scraper – Articles, Reads',
     description: 'Scrape WeChat Official Account (微信公众号) articles: an account\'s article history, keyword search, full article text and read counts. No QR login, no cookies.',
@@ -151,6 +152,10 @@ export default {
     ],
     readme: {
         intro: 'Get WeChat Official Account (微信公众号) articles without a QR login: the article history of any account, articles from WeChat Search by keyword, the full text of articles from their links, and their read counts.',
+        zh: {
+            intro: '批量获取公众号文章数据，可以用 okdata 社媒数据 API 的这个公众号 Actor：不用扫码登录微信，不用 Cookie。填公众号的原始 ID（gh_ 开头）、微信号或名称，拿这个号的历史文章，最新的在前；填关键词，搜所有公众号的文章，可以按相关度、最新或最热排序，也能限定发布时间；填文章链接，拿全文（纯文本，带公众号和发布时间），或者拿阅读数、点赞数、在看数、转发数、收藏数和评论数。只填名称时，用微信搜索里最接近的那个号。',
+            events: { 'account-article': '公众号历史文章里的一篇', 'search-result': '关键词搜到的文章', 'article-detail': '文章全文', 'article-metrics': '文章的阅读、点赞、在看等数据' },
+        },
         uses: [
             'Archive or monitor what competitors and industry media publish on WeChat.',
             'Find articles about a brand, product or topic across all Official Accounts.',

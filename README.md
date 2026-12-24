@@ -11,12 +11,12 @@ A keyword search with several keywords returns each item once, with `matched_key
 | Actor | What it returns |
 | --- | --- |
 | [xiaohongshu-scraper](actors/xiaohongshu-scraper) | Xiaohongshu (RedNote) notes by keyword or account, note details, comments |
-| [douyin-scraper](actors/douyin-scraper) | Douyin videos by keyword or account, video details, comments |
+| [douyin-scraper](actors/douyin-scraper) | Douyin videos by keyword or account, video details, comments (in the `okdataapi` account) |
 | [douyin-keyword-search](actors/douyin-keyword-search) | Several Douyin keywords in one run: each video once, with the keywords that found it, and a keyword overlap comparison (in the `okdataapi` account) |
-| [wechat-official-account-articles](actors/wechat-official-account-articles) | Official Account article history, article search, full text, read counts |
+| [wechat-official-account-articles](actors/wechat-official-account-articles) | Official Account article history, article search, full text, read counts (in the `okdataapi` account) |
 | [china-social-media-scraper](actors/china-social-media-scraper) | One keyword on Douyin, Xiaohongshu, Weibo, Bilibili, Kuaishou, WeChat and Zhihu |
 | [wechat-channels-scraper](actors/wechat-channels-scraper) | WeChat Channels videos by keyword or account, comments |
-| [kuaishou-scraper](actors/kuaishou-scraper) | Kuaishou videos by keyword or account, comments |
+| [kuaishou-scraper](actors/kuaishou-scraper) | Kuaishou videos by keyword or account, comments (in the `okdataapi` account) |
 | [bilibili-scraper](actors/bilibili-scraper) | Bilibili videos by keyword or uploader, comments |
 | [weibo-scraper](actors/weibo-scraper) | Weibo posts by keyword or user, hot search boards, comments |
 | [video-to-text](actors/video-to-text) | Transcripts of Douyin, Xiaohongshu, Kuaishou and Bilibili videos |
@@ -28,7 +28,7 @@ A keyword search with several keywords returns each item once, with `matched_key
 | [wechat-article-comments](actors/wechat-article-comments) | Featured comments on WeChat articles |
 | [tiktok-trending-hashtags](actors/tiktok-trending-hashtags) | TikTok trending hashtags by country, period and industry |
 | [x-twitter-trends](actors/x-twitter-trends) | X (Twitter) trends worldwide or by country |
-| [douyin-hot-search](actors/douyin-hot-search) | Douyin hot search and other Douyin boards |
+| [douyin-hot-search](actors/douyin-hot-search) | Douyin hot search and other Douyin boards (in the `okdataapi` account) |
 
 ## Billing
 

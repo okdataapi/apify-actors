@@ -21,6 +21,7 @@ const accountId = async (entry, ctx) => {
 
 export default {
     name: 'douyin-scraper',
+    account: 'okdataapi',
     order: 2,
     title: 'Douyin 抖音 Scraper – Videos, Comments, Accounts, No Login',
     description: 'Scrape Douyin (抖音, Chinese TikTok) videos by keyword or account, video details and comments. No login, no cookies. Likes, comments, shares, saves, hashtags and author for every video.',
@@ -192,7 +193,7 @@ export default {
     readme: {
         intro: 'Get Douyin (抖音, the Chinese TikTok) videos by keyword or from any account, the detail of videos you already have, and their comments. No Douyin account, no cookies, no browser: paste keywords, links or share texts and click Start.',
         zh: {
-            intro: '批量获取抖音视频数据，可以用 okdata 社媒数据 API 的这个抖音 Actor：不用登录抖音，不用 Cookie，也不用开浏览器。一次可以填多个关键词（按综合、最新或最多点赞排序，也可以限定发布时间和视频时长）、多个账号主页链接（作品按最新或最多点赞排），或者一批视频链接，分享链接连同分享口令一起粘贴也能认。视频链接还能用来拿评论，按热度排，每条评论带点赞数、回复数和时间。',
+            intro: '批量获取抖音视频数据，可以用 okdata 社媒数据 API 的这个抖音 Actor：不用登录抖音，不用 Cookie，也不用开浏览器。一次可以填多个关键词（按综合、最新或最多点赞排序，也可以限定发布时间和视频时长）、多个账号主页链接（作品按最新或最多点赞排），或者一批视频链接，分享链接连同分享口令一起粘贴也能认。视频链接还能用来拿评论，按热度排，每条评论带点赞数、回复数、IP 属地和时间。',
             events: { 'search-video': '关键词搜到的视频', 'profile-video': '账号主页的视频', 'video-detail': '视频详情', 'video-comment': '评论' },
         },
         uses: [

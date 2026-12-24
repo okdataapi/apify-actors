@@ -17,7 +17,7 @@ Results come as rows in a dataset: open them in the Output tab, download them as
 
 ## 中文说明
 
-批量获取抖音视频数据，可以用 okdata 社媒数据 API 的这个抖音 Actor：不用登录抖音，不用 Cookie，也不用开浏览器。一次可以填多个关键词（按综合、最新或最多点赞排序，也可以限定发布时间和视频时长）、多个账号主页链接（作品按最新或最多点赞排），或者一批视频链接，分享链接连同分享口令一起粘贴也能认。视频链接还能用来拿评论，按热度排，每条评论带点赞数、回复数和时间。
+批量获取抖音视频数据，可以用 okdata 社媒数据 API 的这个抖音 Actor：不用登录抖音，不用 Cookie，也不用开浏览器。一次可以填多个关键词（按综合、最新或最多点赞排序，也可以限定发布时间和视频时长）、多个账号主页链接（作品按最新或最多点赞排），或者一批视频链接，分享链接连同分享口令一起粘贴也能认。视频链接还能用来拿评论，按热度排，每条评论带点赞数、回复数、IP 属地和时间。
 
 一次填多个关键词时，同一条结果只返回一次：`matched_keywords` 写明它被哪几个关键词搜到、在每个词下排第几。每个词都搜到同样的深度，前面的词已经搜到的也算在内，所以几个词的数字可以直接比。运行结束还会在 `KEYWORD_COMPARISON` 记录里存一份关键词对比：每个词搜到多少条、其中多少条只有这个词搜得到、每两个词重合多少条。免费试用时几个词平分额度，每个词搜得一样深。
 
@@ -177,7 +177,7 @@ Each run also saves a summary in the key-value store record `OUTPUT`: results pe
 Run it through the Apify API and get the rows back in one call (replace `<APIFY_TOKEN>` with your Apify API token):
 
 ```bash
-curl -X POST "https://api.apify.com/v2/acts/okdata~douyin-scraper/run-sync-get-dataset-items?token=<APIFY_TOKEN>" \
+curl -X POST "https://api.apify.com/v2/acts/okdataapi~douyin-scraper/run-sync-get-dataset-items?token=<APIFY_TOKEN>" \
   -H 'Content-Type: application/json' \
   -d '{"searchQueries":["露营装备"],"sort":"most_liked","maxVideosPerQuery":21}'
 ```
@@ -217,10 +217,13 @@ Public posts, comments and counts as the platform shows them. It does not return
 ## More okdata Actors
 
 - [Xiaohongshu (RedNote) 小红书 Scraper – Notes, Comments, No Login](https://apify.com/okdata/xiaohongshu-scraper)
+- [WeChat Official Account 公众号 Scraper – Articles, Reads](https://apify.com/okdataapi/wechat-official-account-articles)
 - [China Social Media Scraper – Douyin, RedNote, Weibo, WeChat](https://apify.com/okdata/china-social-media-scraper)
 - [WeChat Channels 视频号 Scraper – Videos, Comments, No Login](https://apify.com/okdata/wechat-channels-scraper)
+- [Kuaishou 快手 Scraper – Videos, Accounts, Comments, No Login](https://apify.com/okdataapi/kuaishou-scraper)
 - [Bilibili B站 Scraper – Videos, Uploaders, Comments, No Login](https://apify.com/okdata/bilibili-scraper)
 - [Weibo 微博 Scraper – Posts, Hot Search 热搜, Comments, No Login](https://apify.com/okdata/weibo-scraper)
+- [Douyin 抖音 Hot Search 热搜榜 Scraper – Trending Topics](https://apify.com/okdataapi/douyin-hot-search)
 - [Douyin 抖音 Keyword Search – Multi-Keyword, Deduped, No Login](https://apify.com/okdataapi/douyin-keyword-search)
 
 ---

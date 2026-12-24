@@ -4,6 +4,7 @@ import { InputError, idOrUrl, kuaishouUserId, kuaishouVideoId, opt } from './lib
 
 export default {
     name: 'kuaishou-scraper',
+    account: 'okdataapi',
     order: 6,
     title: 'Kuaishou 快手 Scraper – Videos, Accounts, Comments, No Login',
     description: 'Scrape Kuaishou (快手) videos by keyword or account, and video comments. No login, no cookies. Plays, likes, comments, shares and author for every video.',
@@ -151,6 +152,10 @@ export default {
     ],
     readme: {
         intro: 'Get Kuaishou (快手) videos by keyword or from any account, and the comments under them. No Kuaishou account, no cookies, no browser: paste keywords, user IDs or video links and click Start.',
+        zh: {
+            intro: '批量获取快手视频数据，可以用 okdata 社媒数据 API 的这个快手 Actor：不用登录快手，不用 Cookie，也不用开浏览器。一次可以填多个关键词（按综合、最新或最多点赞排序，也可以限定发布时间和视频时长）、多个用户 ID（作品按最新或最热排），或者一批视频链接拿评论。每条视频带文案、播放数、点赞数、评论数、分享数、作者和发布时间，每条评论带点赞数、IP 属地和时间。用户 ID 是一串数字，不是快手号，关键词搜索结果里的 author.id 就是。',
+            events: { 'search-video': '关键词搜到的视频', 'account-video': '账号下的视频', 'video-comment': '评论' },
+        },
         uses: [
             'Research products, brands and trends in Kuaishou\'s lower-tier-city audience.',
             'Monitor competitor and creator accounts and how each video performs.',

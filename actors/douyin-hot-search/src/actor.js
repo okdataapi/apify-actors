@@ -7,6 +7,7 @@ const BOARDS = [...TREND_BOARDS, ...Object.keys(HOTSPOT_BOARDS)];
 
 export default {
     name: 'douyin-hot-search',
+    account: 'okdataapi',
     order: 18,
     title: 'Douyin 抖音 Hot Search 热搜榜 Scraper – Trending Topics',
     description: 'Get the Douyin (抖音) hot search list (热搜榜) and other boards: rising hotspots, most searched, entertainment, society, seeding and challenges, with rank and heat.',
@@ -62,6 +63,10 @@ export default {
     }],
     readme: {
         intro: 'Get the Douyin (抖音) hot search list (热搜榜) and the other Douyin boards as they are now: rising hotspots, most searched words, entertainment, society, seeding (products and brands) and challenges, each entry with its rank and heat.',
+        zh: {
+            intro: '抖音热搜榜和其他几个榜单的实时数据，可以用 okdata 社媒数据 API 的这个抖音热榜 Actor 拿，不用登录抖音，不用 Cookie。可以选热搜榜、上升热点、搜索榜、娱乐榜、社会榜、种草榜和挑战榜，每个榜大约 50 条，每条带排名、话题、热度和链接。用 Apify 的 Schedules 每小时跑一次，就能攒下一份抖音热点的历史记录；种草榜上能看到正在走红的商品和品牌。',
+            events: { 'trend-entry': '榜单上的一条' },
+        },
         uses: [
             'Know what China is watching and searching today, and plan content around it.',
             'Keep an hourly history of Douyin trends with Apify Schedules.',
