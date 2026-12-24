@@ -38,21 +38,21 @@ A real row from a test run. Names are hidden here; your results include them.
     "kind": "trend",
     "input": "hot",
     "platform": "douyin",
-    "rank": 1,
-    "name": "习主席阐释全球能源共享富足中国主张",
-    "heat": null,
-    "url": "https://www.douyin.com/search/%E4%B9%A0%E4%B8%BB%E5%B8%AD%E9%98%90%E9%87%8A%E5%85%A8%E7%90%83%E8%83%BD%E6%BA%90%E5%85%B1%E4%BA%AB%E5%AF%8C%E8%B6%B3%E4…",
-    "fetched_at": "2026-12-17T19:40:51.383Z"
+    "rank": 6,
+    "name": "羽绒服怎么穿得体面又保暖",
+    "heat": 10353786,
+    "url": "https://www.douyin.com/search/%E7%BE%BD%E7%BB%92%E6%9C%8D%E6%80%8E%E4%B9%88%E7%A9%BF%E5%BE%97%E4%BD%93%E9%9D%A2%E5%8F%88%E4%BF%9D%E6%9A%96",
+    "fetched_at": "2026-12-24T10:00:53.191Z"
   },
   {
     "kind": "trend",
-    "input": "hot",
+    "input": "rising",
     "platform": "douyin",
-    "rank": 2,
-    "name": "卢拉回应拒绝签署G20宣言",
-    "heat": 11105827,
-    "url": "https://www.douyin.com/search/%E5%8D%A2%E6%8B%89%E5%9B%9E%E5%BA%94%E6%8B%92%E7%BB%9D%E7%AD%BE%E7%BD%B2G20%E5%AE%A3%E8%A8%80",
-    "fetched_at": "2026-12-17T19:40:51.383Z"
+    "rank": 15,
+    "name": "过了冬至白天就一天比一天长了",
+    "heat": 7689456,
+    "url": "https://www.douyin.com/search/%E8%BF%87%E4%BA%86%E5%86%AC%E8%87%B3%E7%99%BD%E5%A4%A9%E5%B0%B1%E4%B8%80%E5%A4%A9%E6%AF%94%E4%B8%80%E5%A4%A9%E9%95%BF%E4%BA%86",
+    "fetched_at": "2026-12-24T10:06:28.150Z"
   }
 ]
 ```
